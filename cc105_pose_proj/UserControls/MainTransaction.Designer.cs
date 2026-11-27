@@ -53,6 +53,7 @@
             backBtn = new Krypton.Toolkit.KryptonButton();
             leftPanel = new Panel();
             rightPanel = new Panel();
+            checkoutBtn = new Krypton.Toolkit.KryptonButton();
             ((System.ComponentModel.ISupportInitialize)productsPanel).BeginInit();
             productsPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)transactionPanel).BeginInit();
@@ -286,6 +287,7 @@
             flowLayoutPanel1.Controls.Add(removeOneBtn);
             flowLayoutPanel1.Controls.Add(removeAllBtn);
             flowLayoutPanel1.Controls.Add(clearTableBtn);
+            flowLayoutPanel1.Controls.Add(checkoutBtn);
             flowLayoutPanel1.Dock = DockStyle.Fill;
             flowLayoutPanel1.FlowDirection = FlowDirection.RightToLeft;
             flowLayoutPanel1.Location = new Point(0, 0);
@@ -394,6 +396,24 @@
             rightPanel.Size = new Size(200, 538);
             rightPanel.TabIndex = 1;
             // 
+            // checkoutBtn
+            // 
+            checkoutBtn.Location = new Point(12, 65);
+            checkoutBtn.Margin = new Padding(5);
+            checkoutBtn.Name = "checkoutBtn";
+            checkoutBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
+            checkoutBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            checkoutBtn.OverrideDefault.Content.ShortText.Color1 = SystemColors.Control;
+            checkoutBtn.Size = new Size(150, 50);
+            checkoutBtn.StateCommon.Back.Color1 = Color.Goldenrod;
+            checkoutBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            checkoutBtn.StateCommon.Border.Rounding = 5F;
+            checkoutBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
+            checkoutBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 14.25F, FontStyle.Bold);
+            checkoutBtn.TabIndex = 3;
+            checkoutBtn.Values.DropDownArrowColor = Color.Empty;
+            checkoutBtn.Values.Text = "Checkout";
+            // 
             // MainTransaction
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -456,5 +476,6 @@
         private Label label1;
         private Panel subTotalRowPanel;
         private Label label3;
+        private Krypton.Toolkit.KryptonButton checkoutBtn;
     }
 }
