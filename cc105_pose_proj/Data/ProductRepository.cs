@@ -1,4 +1,5 @@
-﻿using cc105_pose_proj.Data.Mappers;
+﻿using cc105_pose_proj.Data.Interfaces;
+using cc105_pose_proj.Data.Mappers;
 using cc105_pose_proj.Models;
 using MySql.Data.MySqlClient;
 
@@ -100,6 +101,21 @@ namespace cc105_pose_proj.Data
             string query = "delete from products where id = @id";
             using var cmd = new MySqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@id", id);
+
+            return cmd.ExecuteNonQuery() > 0;
+        }
+
+        public bool DeductStock(int productId, int quantity, MySqlConnection conn, MySqlTransaction transaction)
+        {
+            const string query = @"
+                UPDATE products 
+                SET quantity = quantity - @quantity,
+                    updated_at = NOW()
+                WHERE id = @id";
+
+            using var cmd = new MySqlCommand(query, conn, transaction);
+            cmd.Parameters.AddWithValue("@quantity", quantity);
+            cmd.Parameters.AddWithValue("@id", productId);
 
             return cmd.ExecuteNonQuery() > 0;
         }

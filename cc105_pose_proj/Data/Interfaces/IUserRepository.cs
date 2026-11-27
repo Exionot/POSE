@@ -1,6 +1,6 @@
 using cc105_pose_proj.Models;
 
-namespace cc105_pose_proj.Data
+namespace cc105_pose_proj.Data.Interfaces
 {
     public interface IUserRepository : IRepository<User>
     {

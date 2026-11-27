@@ -29,6 +29,7 @@ namespace cc105_pose_proj
                 IProductService productService,
                 IDiscountService discountService,
                 IDialogService dialogService,
+                ISaleService saleService,
                 ITransactionStateService transactionStateService)
         {
             InitializeComponent();
@@ -41,8 +42,10 @@ namespace cc105_pose_proj
                 productService,
                 discountService,
                 dialogService,
+                saleService,
                 transactionStateService);
 
+            checkoutBtn.Click += (_, _) => CheckoutRequest?.Invoke(this, EventArgs.Empty);
             removeOneBtn.Click += (_, _) => RemoveOneRequest?.Invoke(this, EventArgs.Empty);
             removeAllBtn.Click += (_, _) => RemoveAllRequest?.Invoke(this, EventArgs.Empty);
             clearTableBtn.Click += (_, _) => ClearCartRequest?.Invoke(this, EventArgs.Empty);
@@ -103,7 +106,7 @@ namespace cc105_pose_proj
             foreach (var line in lineItems)
             {
                 DataRow row = _items.NewRow();
-                row["Name"] = line.Product.Name;
+                row["Name"] = line.Name;
                 row["Price"] = line.Price;
                 row["Qty"] = line.Quantity;
                 row["Discount"] = line.AppliedDiscount != null
@@ -224,7 +227,12 @@ namespace cc105_pose_proj
             get
             {
                 var view = transactionGrid.CurrentRow?.DataBoundItem as DataRowView;
-                return view?.Row.Field<string>("Name");
+                var name = view?.Row.Field<string>("Name");
+                if (name != null && name.EndsWith(" (Free)"))
+                {
+                    return name[..^7];
+                }
+                return name;
             }
         }
     }

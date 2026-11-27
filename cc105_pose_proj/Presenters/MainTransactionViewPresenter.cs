@@ -16,6 +16,7 @@ namespace cc105_pose_proj.Presenters
         private readonly IDiscountService _discountService;
         private readonly IDialogService _dialogService;
         private readonly PricingService _pricingService;
+        private readonly ISaleService _saleService;
         private readonly ITransactionStateService _transactionState;
 
         private List<Discount> _activeDiscounts = [];
@@ -28,6 +29,7 @@ namespace cc105_pose_proj.Presenters
                 IProductService productService,
                 IDiscountService discountService,
                 IDialogService dialogService,
+                ISaleService saleService,
                 ITransactionStateService transactionStateService,
                 PricingService? pricingService = null)
         {
@@ -36,9 +38,11 @@ namespace cc105_pose_proj.Presenters
             _productService = productService;
             _discountService = discountService;
             _dialogService = dialogService;
+            _saleService = saleService;
             _transactionState = transactionStateService;
             _pricingService = pricingService ?? new PricingService();
 
+            _view.CheckoutRequest += CheckoutRequest;
             _view.ProductSelected += ProductSelected;
             _view.RemoveOneRequest += RemoveOneRequest;
             _view.RemoveAllRequest += RemoveAllRequest;
@@ -59,6 +63,11 @@ namespace cc105_pose_proj.Presenters
             _view.SetProductButtons(_products);
 
             UpdateSaleSummary();
+        }
+
+        private void CheckoutRequest(object? sender, EventArgs e)
+        {
+
         }
 
         private void ProductSelected(object? sender, Product p)

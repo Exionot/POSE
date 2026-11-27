@@ -79,7 +79,7 @@ namespace cc105_pose_proj.Forms
             foreach (var line in lineItems)
             {
                 DataRow row = _itemsTable.NewRow();
-                row["Name"] = line.Product.Name;
+                row["Name"] = line.Name;
                 row["Price"] = line.Price;
                 row["Qty"] = line.Quantity;
                 row["Discount"] = line.AppliedDiscount != null ? line.AppliedDiscount.Name : "N/A";
