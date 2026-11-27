@@ -4,7 +4,7 @@ namespace cc105_pose_proj.Util
 {
     public class InputUtil
     {
-        public static void DecimalOnly(object sender, KeyPressEventArgs e)
+        public static void DecimalOnly(object? sender, KeyPressEventArgs e)
         {
             if (char.IsControl(e.KeyChar) || char.IsDigit(e.KeyChar))
                 return;

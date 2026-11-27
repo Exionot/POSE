@@ -16,8 +16,16 @@ namespace cc105_pose_proj.Presenters
             _transactionState = transactionState;
 
             _transactionState.TransactionChanged += OnTransactionChanged;
+            _transactionState.UpdateChangeRequest += UpdateChange;
 
             RenderState(_transactionState.CurrentSale);
+        }
+
+        private void UpdateChange(object? sender, decimal? change)
+        {
+            if (!change.HasValue) return;
+
+            _view.Change = change.Value.ToString("C2");
         }
 
         private void OnTransactionChanged(object? sender, SaleSummary? summary)

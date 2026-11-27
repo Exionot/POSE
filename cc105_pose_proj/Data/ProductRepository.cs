@@ -107,11 +107,11 @@ namespace cc105_pose_proj.Data
 
         public bool DeductStock(int productId, int quantity, MySqlConnection conn, MySqlTransaction transaction)
         {
-            const string query = @"
-                UPDATE products 
-                SET quantity = quantity - @quantity,
-                    updated_at = NOW()
-                WHERE id = @id";
+            string query = @"
+                update products 
+                set quantity = quantity - @quantity,
+                updated_at = now()
+                where id = @id";
 
             using var cmd = new MySqlCommand(query, conn, transaction);
             cmd.Parameters.AddWithValue("@quantity", quantity);

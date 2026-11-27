@@ -102,13 +102,14 @@ namespace cc105_pose_proj.Data
                 cmd.Parameters.AddWithValue("@change", sale.Change);
                 cmd.Parameters.AddWithValue("@status", sale.Status.ToString());
 
-                if (cmd.ExecuteNonQuery() <= 0)
+                cmd.ExecuteNonQuery();
+                long saleId = cmd.LastInsertedId;
+
+                if (saleId <= 0)
                 {
                     transaction.Rollback();
                     return false;
                 }
-
-                long saleId = cmd.LastInsertedId;
 
                 string itemQuery = @"
                     insert into sale_items

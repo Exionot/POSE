@@ -2,6 +2,12 @@
 {
     public static class LayoutUtil
     {
+        public static void CenterHorizontally(this Control control, Control parent)
+            => control.Left = (parent.Width - control.Width) / 2;
+
+        public static void CenterVertically(this Control control, Control parent)
+            => control.Top = (parent.Height - control.Height) / 2;
+
         public static void FitTotalLabel(Label label)
         {
             if (label.Parent == null) return;

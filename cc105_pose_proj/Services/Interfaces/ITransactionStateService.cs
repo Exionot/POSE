@@ -9,8 +9,10 @@ namespace cc105_pose_proj.Services.Interfaces
 
         void StartTransaction();
         void UpdateSale(SaleSummary summary);
+        void UpdateChange(decimal change);
         void EndTransaction();
 
         event EventHandler<SaleSummary?>? TransactionChanged;
+        event EventHandler<decimal?>? UpdateChangeRequest;
     }
 }

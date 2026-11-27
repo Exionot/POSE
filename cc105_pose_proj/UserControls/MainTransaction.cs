@@ -1,7 +1,9 @@
-﻿using cc105_pose_proj.Models;
+﻿using cc105_pose_proj.Forms;
+using cc105_pose_proj.Models;
 using cc105_pose_proj.Navigation;
 using cc105_pose_proj.Presenters;
 using cc105_pose_proj.Services.Interfaces;
+using cc105_pose_proj.UserControls;
 using cc105_pose_proj.UserControls.Interfaces;
 using cc105_pose_proj.Util;
 using Krypton.Toolkit;
@@ -19,6 +21,7 @@ namespace cc105_pose_proj
         public event EventHandler? ClearCartRequest;
         public event EventHandler? BackRequest;
         public event EventHandler? CheckoutRequest;
+        public event EventHandler<PaymentEventArgs>? ProcessSaleRequest;
 
         private readonly MainTransactionViewPresenter _presenter;
         private readonly DataTable _items = new();
@@ -140,6 +143,16 @@ namespace cc105_pose_proj
             }
         }
 
+        public void OpenPaymentDialog(decimal total)
+        {
+            var payAmountModal = new PayAmountModal(total);
+            var result = PopupForm.Open(this, payAmountModal, "Enter Paid Amount", customSize: true);
+            if (result == DialogResult.OK)
+            {
+                ProcessSaleRequest?.Invoke(this, new PaymentEventArgs(payAmountModal.PaidAmount, payAmountModal.Change));
+            }
+        }
+
         private void MainTransaction_Resize(object sender, EventArgs e)
         {
             rightPanel.Width = (int)(this.Width * 0.4) + 5;
@@ -219,6 +232,7 @@ namespace cc105_pose_proj
 
         public string GrandTotal
         {
+            get => totalLabel.Text;
             set => totalLabel.Text = value;
         }
 

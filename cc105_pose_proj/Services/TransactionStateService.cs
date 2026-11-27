@@ -9,6 +9,7 @@ namespace cc105_pose_proj.Services
         public SaleSummary? CurrentSale { get; private set; }
 
         public event EventHandler<SaleSummary?>? TransactionChanged;
+        public event EventHandler<decimal?>? UpdateChangeRequest;
 
         public void StartTransaction()
         {
@@ -22,6 +23,11 @@ namespace cc105_pose_proj.Services
             IsTransactionActive = true;
             CurrentSale = summary;
             TransactionChanged?.Invoke(this, summary);
+        }
+
+        public void UpdateChange(decimal change)
+        {
+            UpdateChangeRequest?.Invoke(this, change);
         }
 
         public void EndTransaction()

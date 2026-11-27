@@ -1,9 +1,13 @@
-﻿using cc105_pose_proj.Models;
+﻿using cc105_pose_proj.Forms;
+using cc105_pose_proj.Models;
 using cc105_pose_proj.Navigation;
 using cc105_pose_proj.Services;
 using cc105_pose_proj.Services.Interfaces;
 using cc105_pose_proj.UserControls;
 using cc105_pose_proj.UserControls.Interfaces;
+using cc105_pose_proj.Util;
+using System.Globalization;
+using System.Numerics;
 using static cc105_pose_proj.Services.PricingService;
 
 namespace cc105_pose_proj.Presenters
@@ -43,6 +47,7 @@ namespace cc105_pose_proj.Presenters
             _pricingService = pricingService ?? new PricingService();
 
             _view.CheckoutRequest += CheckoutRequest;
+            _view.ProcessSaleRequest += ProcessSaleRequest;
             _view.ProductSelected += ProductSelected;
             _view.RemoveOneRequest += RemoveOneRequest;
             _view.RemoveAllRequest += RemoveAllRequest;
@@ -50,6 +55,7 @@ namespace cc105_pose_proj.Presenters
             _view.BackRequest += BackRequest;
 
             _transactionState.StartTransaction();
+            
             LoadData();
         }
 
@@ -67,7 +73,52 @@ namespace cc105_pose_proj.Presenters
 
         private void CheckoutRequest(object? sender, EventArgs e)
         {
+            decimal.TryParse(_view.GrandTotal, NumberStyles.Currency, CultureInfo.CurrentCulture.NumberFormat, out var total);
+            _view.OpenPaymentDialog(total);
+        }
 
+        private void ProcessSaleRequest(object? sender, PaymentEventArgs e)
+        {
+            var cashier = Session.CurrentUser;
+            if (cashier == null || cashier.Business == null)
+            {
+                _dialogService.ShowError("No active cashier or business session found.", "Session Error");
+                return;
+            }
+
+            if (_cart.Count == 0)
+            {
+                _dialogService.ShowWarning("Cannot complete a sale with an empty cart.", "Empty Cart");
+                return;
+            }
+
+            var summary = _transactionState.CurrentSale ?? _pricingService.CalculateSale(_cart, _activeDiscounts);
+
+            try
+            {
+                bool success = _saleService.ProcessSale(summary, e.AmountPaid, cashier.Business.Id, cashier);
+
+                if (success)
+                {
+                    _transactionState.UpdateChange(e.Change);
+
+                    _dialogService.ShowInfo($"Sale completed successfully!\nChange: {e.Change:C2}", "Transaction Complete");
+    
+                    _cart.Clear();
+                    _transactionState.EndTransaction();
+                    LoadData();
+                    _transactionState.StartTransaction();
+
+                }
+                else
+                {
+                    _dialogService.ShowError("Failed to record the sale transaction. Please try again.", "Transaction Failed");
+                }
+            }
+            catch (Exception ex)
+            {
+                _dialogService.ShowError($"An error occurred while processing the sale: {ex.Message}", "Transaction Error");
+            }
         }
 
         private void ProductSelected(object? sender, Product p)

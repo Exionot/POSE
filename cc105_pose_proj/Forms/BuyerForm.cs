@@ -16,6 +16,7 @@ namespace cc105_pose_proj.Forms
         {
             InitializeComponent();
             SetupGridColumns();
+            changeLabel.Text = "--";
             LayoutUtil.SetAutoFitEvents(totalsPanel);
 
             _presenter = new BuyerFormPresenter(this, transactionStateService);
@@ -60,6 +61,7 @@ namespace cc105_pose_proj.Forms
             }
 
             _itemsTable.Rows.Clear();
+            changeLabel.Text = "--";
             transactionPanel.Visible = false;
             UpdateLayout();
         }
