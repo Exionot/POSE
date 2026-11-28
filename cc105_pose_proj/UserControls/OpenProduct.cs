@@ -119,7 +119,7 @@ namespace cc105_pose_proj.UserControls
             if (CurrentProduct == null) return;
 
             var editStock = new EditStock(CurrentProduct!.Quantity);
-            DialogResult result = PopupForm.Open(this, editStock, "Edit Stock");
+            DialogResult result = PopupForm.Open(this, editStock, "Edit Stock", customSize: true);
 
             if (result == DialogResult.OK)
             {

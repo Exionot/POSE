@@ -23,6 +23,7 @@ namespace cc105_pose_proj.Presenters
         private readonly ISaleService _saleService;
         private readonly ITransactionStateService _transactionState;
 
+        private Business? _currentBusiness;
         private List<Discount> _activeDiscounts = [];
         private List<Product> _products = [];
         private readonly List<CartItem> _cart = [];
@@ -55,19 +56,21 @@ namespace cc105_pose_proj.Presenters
             _view.BackRequest += BackRequest;
 
             _transactionState.StartTransaction();
-            
-            LoadData();
         }
 
-        private void LoadData()
+        public void LoadData(Business business)
         {
+            _currentBusiness = business;
+
             _activeDiscounts = _discountService.GetDiscounts()
-                .Where(d => d.Active)
+                .Where(d => d.Active && d.CreatedBy.Id == _currentBusiness.Id)
                 .ToList();
 
-            _products = _productService.GetProducts();
-            _view.SetProductButtons(_products);
+            _products = _productService.GetProducts()
+                .Where(p => p.Business.Id == _currentBusiness.Id)
+                .ToList();
 
+            _view.SetProductButtons(_products);
             UpdateSaleSummary();
         }
 
@@ -80,7 +83,7 @@ namespace cc105_pose_proj.Presenters
         private void ProcessSaleRequest(object? sender, PaymentEventArgs e)
         {
             var cashier = Session.CurrentUser;
-            if (cashier == null || cashier.Business == null)
+            if (cashier == null || _currentBusiness == null)
             {
                 _dialogService.ShowError("No active cashier or business session found.", "Session Error");
                 return;
@@ -96,7 +99,7 @@ namespace cc105_pose_proj.Presenters
 
             try
             {
-                bool success = _saleService.ProcessSale(summary, e.AmountPaid, cashier.Business.Id, cashier);
+                bool success = _saleService.ProcessSale(summary, e.AmountPaid, _currentBusiness.Id, cashier);
 
                 if (success)
                 {
@@ -106,7 +109,7 @@ namespace cc105_pose_proj.Presenters
     
                     _cart.Clear();
                     _transactionState.EndTransaction();
-                    LoadData();
+                    LoadData(_currentBusiness);
                     _transactionState.StartTransaction();
 
                 }
@@ -124,12 +127,15 @@ namespace cc105_pose_proj.Presenters
         private void ProductSelected(object? sender, Product p)
         {
             var existing = _cart.FirstOrDefault(c => c.Product.Id == p.Id);
-            int currentQty = existing?.Quantity ?? 0;
+            int currentPaidQty = existing?.Quantity ?? 0;
+            int newPaidQty = currentPaidQty + 1;
 
-            if (currentQty >= p.Quantity)
+            int totalUnitsNeeded = _pricingService.CalculateTotalQuantityNeeded(p, newPaidQty, _activeDiscounts);
+
+            if (totalUnitsNeeded > p.Quantity)
             {
                 _dialogService.ShowWarning(
-                    $"Cannot add more than {p.Quantity} units of '{p.Name}'. Stock limit reached.",
+                    $"Cannot add '{p.Name}'. Total items needed ({totalUnitsNeeded} units, including free promotional items) exceeds available stock({ p.Quantity}).",
                     "Insufficient Stock");
                 return;
             }
@@ -141,7 +147,7 @@ namespace cc105_pose_proj.Presenters
             else
             {
                 _cart.Remove(existing);
-                _cart.Insert(0, existing with { Quantity = currentQty + 1 });
+                _cart.Insert(0, existing with { Quantity = newPaidQty });
             }
 
             UpdateSaleSummary();
@@ -214,8 +220,12 @@ namespace cc105_pose_proj.Presenters
 
             foreach (var product in _products)
             {
-                int inCart = _cart.FirstOrDefault(c => c.Product.Id == product.Id)?.Quantity ?? 0;
-                _view.SetProductAvailability(product.Name, (product.Quantity - inCart) > 0);
+                int inCartPaid = _cart.FirstOrDefault(c => c.Product.Id == product.Id)?.Quantity ?? 0;
+
+                int nextUnitsNeeded = _pricingService.CalculateTotalQuantityNeeded(product, inCartPaid + 1,
+                _activeDiscounts);
+
+                _view.SetProductAvailability(product.Name, nextUnitsNeeded <= product.Quantity);
             }
         }
     }

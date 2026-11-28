@@ -23,17 +23,19 @@ namespace cc105_pose_proj
         public event EventHandler? CheckoutRequest;
         public event EventHandler<PaymentEventArgs>? ProcessSaleRequest;
 
+        public Business? CurrentBusiness { get; private set; }
+
         private readonly MainTransactionViewPresenter _presenter;
         private readonly DataTable _items = new();
         private readonly Dictionary<string, Button> _productButtons = [];
 
         public MainTransaction(
-                INavigator nav,
-                IProductService productService,
-                IDiscountService discountService,
-                IDialogService dialogService,
-                ISaleService saleService,
-                ITransactionStateService transactionStateService)
+            INavigator nav,
+            IProductService productService,
+            IDiscountService discountService,
+            IDialogService dialogService,
+            ISaleService saleService,
+            ITransactionStateService transactionStateService)
         {
             InitializeComponent();
             SetupGridColumns();
@@ -53,6 +55,10 @@ namespace cc105_pose_proj
             removeAllBtn.Click += (_, _) => RemoveAllRequest?.Invoke(this, EventArgs.Empty);
             clearTableBtn.Click += (_, _) => ClearCartRequest?.Invoke(this, EventArgs.Empty);
             backBtn.Click += (_, _) => BackRequest?.Invoke(this, EventArgs.Empty);
+        }
+        public void Initialize(Business business)
+        {
+            _presenter.LoadData(business);
         }
 
         private void SetupGridColumns()
@@ -215,21 +221,18 @@ namespace cc105_pose_proj
         
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
         public string Subtotal
         {
             set => subTotalLabel.Text = value;
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
         public string TotalSaved
         {
             set => discountLabel.Text = value;
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
         public string GrandTotal
         {
             get => totalLabel.Text;

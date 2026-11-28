@@ -1,4 +1,6 @@
-﻿using cc105_pose_proj.Navigation;
+﻿using cc105_pose_proj.Forms;
+using cc105_pose_proj.Navigation;
+using cc105_pose_proj.Services;
 using cc105_pose_proj.Services.Interfaces;
 using cc105_pose_proj.UserControls;
 using cc105_pose_proj.UserControls.Interfaces;
@@ -10,12 +12,18 @@ namespace cc105_pose_proj.Presenters
     {
         private readonly IHomeView _view;
         private readonly INavigator _nav;
+        private readonly IBusinessService _businessService;
         private readonly IDialogService _dialogService;
 
-        public HomeViewPresenter(IHomeView view, INavigator nav, IDialogService dialogService)
+        public HomeViewPresenter(
+            IHomeView view, 
+            INavigator nav, 
+            IBusinessService businessService, 
+            IDialogService dialogService)
         {
             _view = view;
             _nav = nav;
+            _businessService = businessService;
             _dialogService = dialogService;
 
             _view.NavigationRequest += NavigationRequest;
@@ -50,7 +58,25 @@ namespace cc105_pose_proj.Presenters
             switch (e.Target)
             {
                 case NavigationTarget.MainTransaction:
-                    _nav.NavigateTo<MainTransaction>();
+                    var user = Session.CurrentUser;
+
+                    if (user == null) return;
+
+                    if (user.IsAdmin)
+                    {
+                        var selectedBusiness = _view.OpenSelectBusinessDialog(_businessService, _dialogService);
+
+                        if (selectedBusiness == null)
+                        {
+                            return; 
+                        }
+
+                        _nav.NavigateTo<MainTransaction>(tx => tx.Initialize(selectedBusiness));
+                    }
+                    else
+                    {
+                        _nav.NavigateTo<MainTransaction>(tx => tx.Initialize(user.Business!));
+                    }
                     break;
 
                 case NavigationTarget.Inventory:

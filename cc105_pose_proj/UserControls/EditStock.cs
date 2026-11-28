@@ -54,5 +54,10 @@ namespace cc105_pose_proj.UserControls
             quantityLabel.Text = IsAdjust ? "Total Stock" : "Quantity";
             quantityField.Text = IsAdjust ? _currentStock.ToString() : "0";
         }
+
+        private void cancelBtn_Click(object sender, EventArgs e)
+        {
+            RequestClose?.Invoke(this, DialogResult.Cancel);
+        }
     }
 }

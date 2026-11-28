@@ -41,7 +41,7 @@ namespace cc105_pose_proj.Forms
 
         public void NavigateTo<T>(Action<T> action) where T : UserControl
         {
-            T view = _serviceProvider.GetRequiredService<T>();
+            T view = ActivatorUtilities.CreateInstance<T>(_serviceProvider, this);
             action(view);
             NavigateTo(view);
         }

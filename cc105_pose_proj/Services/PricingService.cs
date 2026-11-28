@@ -26,6 +26,20 @@ namespace cc105_pose_proj.Services
 
         public record CartItem(Product Product, int Quantity);
 
+        public int CalculateTotalQuantityNeeded(Product product, int paidQuantity, List<Discount> discounts)
+        {
+            Discount? applied = FindBestDiscount(product, discounts);
+
+            if (applied != null && applied.Type == DiscountType.BUY_X_GET_Y && applied.BuyAmount > 0)
+            {
+                int discountStack = paidQuantity / applied.BuyAmount;
+                int freeItems = discountStack * applied.GetAmount;
+                return paidQuantity + freeItems;
+            }
+
+            return paidQuantity;
+        }
+
         public decimal CalculateSubtotal(Product product, List<Discount> discounts)
         {
             Discount? best = FindBestDiscount(product, discounts);
