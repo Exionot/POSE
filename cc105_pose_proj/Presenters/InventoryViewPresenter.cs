@@ -64,11 +64,8 @@ namespace cc105_pose_proj.Presenters
         private void EditProductRequest(object? sender, EventArgs e)
         {
             if (_selectedProduct == null) return;
-
-            if (_view.OpenProductDialog(_selectedProduct))
-            {
-                LoadProducts();
-            }
+            _view.OpenProductDialog(_selectedProduct);
+            LoadProducts();
         }
     }
 }
