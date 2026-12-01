@@ -1,4 +1,5 @@
 using cc105_pose_proj.Data;
+using cc105_pose_proj.Data.Interfaces;
 using cc105_pose_proj.Forms;
 using cc105_pose_proj.Models;
 using cc105_pose_proj.Services;
@@ -78,7 +79,9 @@ namespace cc105_pose_proj
         private static void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton<IDialogService, DialogService>();
+            services.AddSingleton<ITransactionStateService, TransactionStateService>();
             services.AddSingleton<PricingService>();
+            services.AddSingleton<BuyerForm>();
 
             services.AddScoped<IRepository<Product>, ProductRepository>();
             services.AddScoped<IRepository<Discount>, DiscountRepository>();
@@ -86,6 +89,7 @@ namespace cc105_pose_proj
             services.AddScoped<IRepository<User>, UserRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IRepository<InventoryMovement>, InventoryMovementRepository>();
+            services.AddScoped<ISaleRepository, SaleRepository>();
 
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IBusinessService, BusinessService>();
@@ -93,6 +97,7 @@ namespace cc105_pose_proj
             services.AddScoped<IInventoryMovementService, InventoryMovementService>();
             services.AddScoped<IProductService, ProductService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<ISaleService, SaleService>();
 
             services.AddTransient<MainForm>();
             services.AddTransient<PopupForm>();

@@ -36,7 +36,7 @@ namespace cc105_pose_proj.UserControls
             discountTypeComboBox.SelectedIndex = -1;
 
             businessComboBox.DataSource = _businessService.GetBusinesses();
-            SelectedBusiness = CurrentDiscount?.CreatedBy;
+            SelectedBusiness = CurrentDiscount?.CreatedBy ?? user.Business;
 
             int? targetBusinessId = SelectedBusiness?.Id ?? user.Business?.Id;
             businessComboBox.SelectedIndex = -1;

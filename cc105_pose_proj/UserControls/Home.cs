@@ -1,4 +1,5 @@
 ﻿using cc105_pose_proj.Forms;
+using cc105_pose_proj.Models;
 using cc105_pose_proj.Navigation;
 using cc105_pose_proj.Presenters;
 using cc105_pose_proj.Properties;
@@ -18,10 +19,10 @@ namespace cc105_pose_proj.UserControls
         public event EventHandler? SettingsRequest;
 
         private readonly HomeViewPresenter _presenter;
-        public Home(INavigator nav, IDialogService dialogService)
+        public Home(INavigator nav, IBusinessService businessService, IDialogService dialogService)
         {
             InitializeComponent();
-            _presenter = new HomeViewPresenter(this, nav, dialogService);
+            _presenter = new HomeViewPresenter(this, nav, businessService, dialogService);
 
             newTransactionBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.MainTransaction));
@@ -44,6 +45,13 @@ namespace cc105_pose_proj.UserControls
             settingBtn.FitIcon(Resources.setting_icon, 7);
 
             SetupButtonAnimations();
+        }
+
+        public Business? OpenSelectBusinessDialog(IBusinessService businessService, IDialogService dialogService)
+        {
+            var selectBusinessModal = new AdminSelectBusinessModal(businessService, dialogService);
+            var result = PopupForm.Open(this, selectBusinessModal, "Select Business", customSize: true);
+            return result == DialogResult.OK ? selectBusinessModal.SelectedBusiness : null;
         }
 
         private void SetupButtonAnimations()

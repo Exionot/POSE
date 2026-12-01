@@ -1,9 +1,13 @@
-﻿using cc105_pose_proj.Models;
+﻿using cc105_pose_proj.Forms;
+using cc105_pose_proj.Models;
 using cc105_pose_proj.Navigation;
 using cc105_pose_proj.Services;
 using cc105_pose_proj.Services.Interfaces;
 using cc105_pose_proj.UserControls;
 using cc105_pose_proj.UserControls.Interfaces;
+using cc105_pose_proj.Util;
+using System.Globalization;
+using System.Numerics;
 using static cc105_pose_proj.Services.PricingService;
 
 namespace cc105_pose_proj.Presenters
@@ -16,7 +20,10 @@ namespace cc105_pose_proj.Presenters
         private readonly IDiscountService _discountService;
         private readonly IDialogService _dialogService;
         private readonly PricingService _pricingService;
+        private readonly ISaleService _saleService;
+        private readonly ITransactionStateService _transactionState;
 
+        private Business? _currentBusiness;
         private List<Discount> _activeDiscounts = [];
         private List<Product> _products = [];
         private readonly List<CartItem> _cart = [];
@@ -27,6 +34,8 @@ namespace cc105_pose_proj.Presenters
                 IProductService productService,
                 IDiscountService discountService,
                 IDialogService dialogService,
+                ISaleService saleService,
+                ITransactionStateService transactionStateService,
                 PricingService? pricingService = null)
         {
             _view = view;
@@ -34,38 +43,99 @@ namespace cc105_pose_proj.Presenters
             _productService = productService;
             _discountService = discountService;
             _dialogService = dialogService;
+            _saleService = saleService;
+            _transactionState = transactionStateService;
             _pricingService = pricingService ?? new PricingService();
 
+            _view.CheckoutRequest += CheckoutRequest;
+            _view.ProcessSaleRequest += ProcessSaleRequest;
             _view.ProductSelected += ProductSelected;
             _view.RemoveOneRequest += RemoveOneRequest;
             _view.RemoveAllRequest += RemoveAllRequest;
             _view.ClearCartRequest += ClearCartRequest;
             _view.BackRequest += BackRequest;
 
-            LoadData();
+            _transactionState.StartTransaction();
         }
 
-        private void LoadData()
+        public void LoadData(Business business)
         {
+            _currentBusiness = business;
+
             _activeDiscounts = _discountService.GetDiscounts()
-                .Where(d => d.Active)
+                .Where(d => d.Active && d.CreatedBy.Id == _currentBusiness.Id)
                 .ToList();
 
-            _products = _productService.GetProducts();
-            _view.SetProductButtons(_products);
+            _products = _productService.GetProducts()
+                .Where(p => p.Business.Id == _currentBusiness.Id)
+                .ToList();
 
+            _view.SetProductButtons(_products);
             UpdateSaleSummary();
+        }
+
+        private void CheckoutRequest(object? sender, EventArgs e)
+        {
+            decimal.TryParse(_view.GrandTotal, NumberStyles.Currency, CultureInfo.CurrentCulture.NumberFormat, out var total);
+            _view.OpenPaymentDialog(total);
+        }
+
+        private void ProcessSaleRequest(object? sender, PaymentEventArgs e)
+        {
+            var cashier = Session.CurrentUser;
+            if (cashier == null || _currentBusiness == null)
+            {
+                _dialogService.ShowError("No active cashier or business session found.", "Session Error");
+                return;
+            }
+
+            if (_cart.Count == 0)
+            {
+                _dialogService.ShowWarning("Cannot complete a sale with an empty cart.", "Empty Cart");
+                return;
+            }
+
+            var summary = _transactionState.CurrentSale ?? _pricingService.CalculateSale(_cart, _activeDiscounts);
+
+            try
+            {
+                bool success = _saleService.ProcessSale(summary, e.AmountPaid, _currentBusiness.Id, cashier);
+
+                if (success)
+                {
+                    _transactionState.UpdateChange(e.Change);
+
+                    _dialogService.ShowInfo($"Sale completed successfully!\nChange: {e.Change:C2}", "Transaction Complete");
+    
+                    _cart.Clear();
+                    _transactionState.EndTransaction();
+                    LoadData(_currentBusiness);
+                    _transactionState.StartTransaction();
+
+                }
+                else
+                {
+                    _dialogService.ShowError("Failed to record the sale transaction. Please try again.", "Transaction Failed");
+                }
+            }
+            catch (Exception ex)
+            {
+                _dialogService.ShowError($"An error occurred while processing the sale: {ex.Message}", "Transaction Error");
+            }
         }
 
         private void ProductSelected(object? sender, Product p)
         {
             var existing = _cart.FirstOrDefault(c => c.Product.Id == p.Id);
-            int currentQty = existing?.Quantity ?? 0;
+            int currentPaidQty = existing?.Quantity ?? 0;
+            int newPaidQty = currentPaidQty + 1;
 
-            if (currentQty >= p.Quantity)
+            int totalUnitsNeeded = _pricingService.CalculateTotalQuantityNeeded(p, newPaidQty, _activeDiscounts);
+
+            if (totalUnitsNeeded > p.Quantity)
             {
                 _dialogService.ShowWarning(
-                    $"Cannot add more than {p.Quantity} units of '{p.Name}'. Stock limit reached.",
+                    $"Cannot add '{p.Name}'. Total items needed ({totalUnitsNeeded} units, including free promotional items) exceeds available stock({ p.Quantity}).",
                     "Insufficient Stock");
                 return;
             }
@@ -77,7 +147,7 @@ namespace cc105_pose_proj.Presenters
             else
             {
                 _cart.Remove(existing);
-                _cart.Insert(0, existing with { Quantity = currentQty + 1 });
+                _cart.Insert(0, existing with { Quantity = newPaidQty });
             }
 
             UpdateSaleSummary();
@@ -133,6 +203,7 @@ namespace cc105_pose_proj.Presenters
                     return;
             }
 
+            _transactionState.EndTransaction();
             _nav.NavigateTo<Home>();
         }
 
@@ -145,10 +216,16 @@ namespace cc105_pose_proj.Presenters
             _view.TotalSaved = summary.TotalSaved > 0 ? $"-{summary.TotalSaved:C2}" : "₱0.00";
             _view.GrandTotal = summary.GrandTotal.ToString("C2");
 
+            _transactionState.UpdateSale(summary);
+
             foreach (var product in _products)
             {
-                int inCart = _cart.FirstOrDefault(c => c.Product.Id == product.Id)?.Quantity ?? 0;
-                _view.SetProductAvailability(product.Name, (product.Quantity - inCart) > 0);
+                int inCartPaid = _cart.FirstOrDefault(c => c.Product.Id == product.Id)?.Quantity ?? 0;
+
+                int nextUnitsNeeded = _pricingService.CalculateTotalQuantityNeeded(product, inCartPaid + 1,
+                _activeDiscounts);
+
+                _view.SetProductAvailability(product.Name, nextUnitsNeeded <= product.Quantity);
             }
         }
     }

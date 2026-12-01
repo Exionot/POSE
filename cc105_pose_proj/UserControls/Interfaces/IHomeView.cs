@@ -1,4 +1,6 @@
-﻿using cc105_pose_proj.Navigation;
+﻿using cc105_pose_proj.Models;
+using cc105_pose_proj.Navigation;
+using cc105_pose_proj.Services.Interfaces;
 
 namespace cc105_pose_proj.UserControls.Interfaces
 {
@@ -7,6 +9,7 @@ namespace cc105_pose_proj.UserControls.Interfaces
         string DisplayName { set; }
         Image? ProfileImage { set; }
         void OpenSettingsDialog();
+        Business? OpenSelectBusinessDialog(IBusinessService businessService, IDialogService dialogService);
 
         event EventHandler<NavigationEventArgs>? NavigationRequest;
         event EventHandler? SettingsRequest;

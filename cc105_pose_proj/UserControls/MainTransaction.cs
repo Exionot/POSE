@@ -1,7 +1,9 @@
-﻿using cc105_pose_proj.Models;
+﻿using cc105_pose_proj.Forms;
+using cc105_pose_proj.Models;
 using cc105_pose_proj.Navigation;
 using cc105_pose_proj.Presenters;
 using cc105_pose_proj.Services.Interfaces;
+using cc105_pose_proj.UserControls;
 using cc105_pose_proj.UserControls.Interfaces;
 using cc105_pose_proj.Util;
 using Krypton.Toolkit;
@@ -19,31 +21,44 @@ namespace cc105_pose_proj
         public event EventHandler? ClearCartRequest;
         public event EventHandler? BackRequest;
         public event EventHandler? CheckoutRequest;
+        public event EventHandler<PaymentEventArgs>? ProcessSaleRequest;
+
+        public Business? CurrentBusiness { get; private set; }
 
         private readonly MainTransactionViewPresenter _presenter;
         private readonly DataTable _items = new();
         private readonly Dictionary<string, Button> _productButtons = [];
 
         public MainTransaction(
-                INavigator nav,
-                IProductService productService,
-                IDiscountService discountService,
-                IDialogService dialogService)
+            INavigator nav,
+            IProductService productService,
+            IDiscountService discountService,
+            IDialogService dialogService,
+            ISaleService saleService,
+            ITransactionStateService transactionStateService)
         {
             InitializeComponent();
             SetupGridColumns();
+            LayoutUtil.SetAutoFitEvents(totalListPanel);
 
             _presenter = new MainTransactionViewPresenter(
                 this,
                 nav,
                 productService,
                 discountService,
-                dialogService);
+                dialogService,
+                saleService,
+                transactionStateService);
 
+            checkoutBtn.Click += (_, _) => CheckoutRequest?.Invoke(this, EventArgs.Empty);
             removeOneBtn.Click += (_, _) => RemoveOneRequest?.Invoke(this, EventArgs.Empty);
             removeAllBtn.Click += (_, _) => RemoveAllRequest?.Invoke(this, EventArgs.Empty);
             clearTableBtn.Click += (_, _) => ClearCartRequest?.Invoke(this, EventArgs.Empty);
             backBtn.Click += (_, _) => BackRequest?.Invoke(this, EventArgs.Empty);
+        }
+        public void Initialize(Business business)
+        {
+            _presenter.LoadData(business);
         }
 
         private void SetupGridColumns()
@@ -100,7 +115,7 @@ namespace cc105_pose_proj
             foreach (var line in lineItems)
             {
                 DataRow row = _items.NewRow();
-                row["Name"] = line.Product.Name;
+                row["Name"] = line.Name;
                 row["Price"] = line.Price;
                 row["Qty"] = line.Quantity;
                 row["Discount"] = line.AppliedDiscount != null
@@ -112,7 +127,7 @@ namespace cc105_pose_proj
 
             foreach (Panel pn in totalListPanel.Controls.OfType<Panel>())
             {
-                FitTotalLabel(pn.Controls.OfType<Label>());
+                LayoutUtil.FitTotalLabel(pn.Controls.OfType<Label>());
             }
         }
 
@@ -131,6 +146,16 @@ namespace cc105_pose_proj
             {
                 transactionGrid.CurrentCell = transactionGrid.Rows[0].Cells[0];
                 transactionGrid.Rows[0].Selected = true;
+            }
+        }
+
+        public void OpenPaymentDialog(decimal total)
+        {
+            var payAmountModal = new PayAmountModal(total);
+            var result = PopupForm.Open(this, payAmountModal, "Enter Paid Amount", customSize: true);
+            if (result == DialogResult.OK)
+            {
+                ProcessSaleRequest?.Invoke(this, new PaymentEventArgs(payAmountModal.PaidAmount, payAmountModal.Change));
             }
         }
 
@@ -174,7 +199,7 @@ namespace cc105_pose_proj
                 p.Height = labels.FirstOrDefault()!.Height + 10;
                 p.Width = totalListPanel.Width - totalPanelPadding;
                 p.Left = totalPanelPadding;
-                FitTotalLabel(labels);
+                LayoutUtil.FitTotalLabel(labels);
             }
 
             int rowGap = 5;
@@ -193,36 +218,24 @@ namespace cc105_pose_proj
             }
         }
 
-        private void FitTotalLabel(IEnumerable<Label> labels)
-        {
-            foreach (Label l in labels)
-            {
-                if (l.Anchor.HasFlag(AnchorStyles.Left))
-                    l.Left = 0;
-                else if (l.Anchor.HasFlag(AnchorStyles.Right))
-                    l.Left = l.Parent!.Width - l.Width;
-                l.Top = (l.Parent!.Height - l.Height) / 2;
-            }
-        }
+        
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
         public string Subtotal
         {
             set => subTotalLabel.Text = value;
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
         public string TotalSaved
         {
             set => discountLabel.Text = value;
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
         public string GrandTotal
         {
+            get => totalLabel.Text;
             set => totalLabel.Text = value;
         }
 
@@ -231,7 +244,12 @@ namespace cc105_pose_proj
             get
             {
                 var view = transactionGrid.CurrentRow?.DataBoundItem as DataRowView;
-                return view?.Row.Field<string>("Name");
+                var name = view?.Row.Field<string>("Name");
+                if (name != null && name.EndsWith(" (Free)"))
+                {
+                    return name[..^7];
+                }
+                return name;
             }
         }
     }

@@ -1,4 +1,4 @@
-﻿namespace cc105_pose_proj.Data
+﻿namespace cc105_pose_proj.Data.Interfaces
 {
     public interface IRepository<T> where T : class
     {

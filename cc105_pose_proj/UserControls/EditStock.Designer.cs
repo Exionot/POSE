@@ -55,7 +55,6 @@ namespace cc105_pose_proj.UserControls
             quantityField.StateCommon.Content.Padding = new Padding(5);
             quantityField.TabIndex = 5;
             quantityField.TextChanged += stockField_TextChanged;
-            quantityField.KeyPress += InputUtil.NumberOnly;
             // 
             // quantityLabel
             // 
@@ -142,6 +141,7 @@ namespace cc105_pose_proj.UserControls
             cancelBtn.TabIndex = 3;
             cancelBtn.Values.DropDownArrowColor = Color.Empty;
             cancelBtn.Values.Text = "Cancel";
+            cancelBtn.Click += cancelBtn_Click;
             // 
             // EditStock
             // 

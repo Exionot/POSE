@@ -1,5 +1,4 @@
 ﻿using cc105_pose_proj.Models;
-using Microsoft.VisualBasic.ApplicationServices;
 
 namespace cc105_pose_proj.Services
 {
@@ -11,8 +10,12 @@ namespace cc105_pose_proj.Services
             decimal Price,
             Discount? AppliedDiscount,
             decimal DiscountAmount,
-            decimal LineTotal
-        );
+            decimal LineTotal,
+            string? DisplayName = null
+        )
+        {
+            public string Name => DisplayName ?? Product.Name;
+        }
 
         public record SaleSummary(
             List<LineItem> LineItems,
@@ -22,6 +25,20 @@ namespace cc105_pose_proj.Services
         );
 
         public record CartItem(Product Product, int Quantity);
+
+        public int CalculateTotalQuantityNeeded(Product product, int paidQuantity, List<Discount> discounts)
+        {
+            Discount? applied = FindBestDiscount(product, discounts);
+
+            if (applied != null && applied.Type == DiscountType.BUY_X_GET_Y && applied.BuyAmount > 0)
+            {
+                int discountStack = paidQuantity / applied.BuyAmount;
+                int freeItems = discountStack * applied.GetAmount;
+                return paidQuantity + freeItems;
+            }
+
+            return paidQuantity;
+        }
 
         public decimal CalculateSubtotal(Product product, List<Discount> discounts)
         {
@@ -44,6 +61,40 @@ namespace cc105_pose_proj.Services
                 Discount? applied = FindBestDiscount(cartItem.Product, discounts);
                 decimal discountAmount = 0;
 
+                if (applied != null && applied.Type == DiscountType.BUY_X_GET_Y)
+                {
+                    int amountGet = applied.GetAmount;
+                    int totalGet = applied.BuyAmount + applied.GetAmount;
+                    int freeItems = totalGet > 0 ? (quantity / totalGet * applied.GetAmount) : 0;
+                    int discountStack = quantity / applied.BuyAmount;
+
+                    if (quantity % applied.BuyAmount == 0 || discountStack > 0)
+                    {
+                        amountGet = applied.GetAmount * discountStack;
+
+                        lineItems.Add(new LineItem(
+                            Product: cartItem.Product,
+                            Quantity: amountGet,
+                            Price: price,
+                            AppliedDiscount: applied,
+                            DiscountAmount: amountGet * price,
+                            LineTotal: 0m,
+                            DisplayName: $"{cartItem.Product.Name} (Free)"
+                        ));
+                    }
+
+                    lineItems.Add(new LineItem(
+                        Product: cartItem.Product,
+                        Quantity: quantity,
+                        Price: price,
+                        AppliedDiscount: null,
+                        DiscountAmount: 0m,
+                        LineTotal: quantity * price
+                    ));
+
+                    continue;
+                }
+
                 if (applied != null)
                 {
                     switch (applied.Type)
@@ -53,14 +104,6 @@ namespace cc105_pose_proj.Services
                             break;
                         case DiscountType.FIXED:
                             discountAmount = Math.Min(applied.Value, price) * quantity;
-                            break;
-                        case DiscountType.BUY_X_GET_Y:
-                            int totalGet = applied.BuyAmount + applied.GetAmount;
-                            if (totalGet > 0)
-                            {
-                                int freeItems = cartItem.Quantity / totalGet * applied.GetAmount;
-                                discountAmount = freeItems * price;
-                            }
                             break;
                     }
                 }

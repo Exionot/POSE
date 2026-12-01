@@ -5,6 +5,7 @@ using cc105_pose_proj.Util;
 using cc105_pose_proj.UserControls;
 using MySql.Data.MySqlClient;
 using System.Data;
+using cc105_pose_proj.Data.Interfaces;
 
 namespace cc105_pose_proj
 {
