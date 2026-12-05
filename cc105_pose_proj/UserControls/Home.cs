@@ -27,11 +27,14 @@ namespace cc105_pose_proj.UserControls
             newTransactionBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.MainTransaction));
 
-            viewMovementBtn.Click += (_, _) =>
+            viewInventoryBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.Inventory));
 
-            viewSalesBtn.Click += (_, _) =>
+            viewDiscountsBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.DiscountView));
+
+            viewMovementBtn.Click += (_, _) =>
+                NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.MovementView));
 
             logoutBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.Login));

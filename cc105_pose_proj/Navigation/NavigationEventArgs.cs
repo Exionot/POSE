@@ -6,7 +6,8 @@
         Home,
         MainTransaction,
         Inventory,
-        DiscountView
+        DiscountView,
+        MovementView
     }
     public class NavigationEventArgs : EventArgs
     {

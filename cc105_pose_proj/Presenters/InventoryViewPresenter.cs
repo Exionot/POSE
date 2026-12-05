@@ -55,10 +55,8 @@ namespace cc105_pose_proj.Presenters
 
         private void CreateProductRequest(object? sender, EventArgs e)
         {
-            if (_view.OpenProductDialog(null))
-            {
-                LoadProducts();
-            }
+            _view.OpenProductDialog(null);
+            LoadProducts();
         }
 
         private void EditProductRequest(object? sender, EventArgs e)

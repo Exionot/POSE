@@ -87,6 +87,10 @@ namespace cc105_pose_proj.Presenters
                     _nav.NavigateTo<DiscountView>();
                     break;
 
+                case NavigationTarget.MovementView:
+                    _nav.NavigateTo<InventoryMovementView>();
+                    break;
+
                 case NavigationTarget.Login:
                     if (_dialogService.Confirm("Are you sure you want to logout?", "Log Out"))
                     {
