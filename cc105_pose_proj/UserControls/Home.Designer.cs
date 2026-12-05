@@ -35,10 +35,10 @@
             logoutBtn = new Krypton.Toolkit.KryptonButton();
             userProfilePictureBox = new PictureBox();
             mainButtonPanel = new cc105_pose_proj.Controls.RoundedKryptonPanel();
-            manageDiscountBtn = new Krypton.Toolkit.KryptonButton();
             viewMovementBtn = new Krypton.Toolkit.KryptonButton();
+            viewInventoryBtn = new Krypton.Toolkit.KryptonButton();
+            viewDiscountsBtn = new Krypton.Toolkit.KryptonButton();
             viewSalesBtn = new Krypton.Toolkit.KryptonButton();
-            manageProductBtn = new Krypton.Toolkit.KryptonButton();
             newTransactionBtn = new Krypton.Toolkit.KryptonButton();
             ((System.ComponentModel.ISupportInitialize)kryptonPanel1).BeginInit();
             kryptonPanel1.SuspendLayout();
@@ -132,10 +132,10 @@
             // 
             // mainButtonPanel
             // 
-            mainButtonPanel.Controls.Add(manageDiscountBtn);
             mainButtonPanel.Controls.Add(viewMovementBtn);
+            mainButtonPanel.Controls.Add(viewInventoryBtn);
+            mainButtonPanel.Controls.Add(viewDiscountsBtn);
             mainButtonPanel.Controls.Add(viewSalesBtn);
-            mainButtonPanel.Controls.Add(manageProductBtn);
             mainButtonPanel.Controls.Add(newTransactionBtn);
             mainButtonPanel.CornerRadius = 20;
             mainButtonPanel.Location = new Point(51, 245);
@@ -146,82 +146,82 @@
             mainButtonPanel.StateCommon.Color1 = SystemColors.Control;
             mainButtonPanel.TabIndex = 0;
             // 
-            // manageDiscountBtn
-            // 
-            manageDiscountBtn.Location = new Point(626, 309);
-            manageDiscountBtn.Margin = new Padding(11, 5, 5, 5);
-            manageDiscountBtn.Name = "manageDiscountBtn";
-            manageDiscountBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
-            manageDiscountBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            manageDiscountBtn.OverrideFocus.Back.Color1 = Color.Khaki;
-            manageDiscountBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            manageDiscountBtn.Size = new Size(148, 110);
-            manageDiscountBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
-            manageDiscountBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            manageDiscountBtn.StateCommon.Border.Rounding = 10F;
-            manageDiscountBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
-            manageDiscountBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
-            manageDiscountBtn.StateCommon.Content.ShortText.MultiLineH = Krypton.Toolkit.PaletteRelativeAlign.Center;
-            manageDiscountBtn.TabIndex = 4;
-            manageDiscountBtn.Values.DropDownArrowColor = Color.Empty;
-            manageDiscountBtn.Values.Text = "Product\r\nMovement";
-            // 
             // viewMovementBtn
             // 
-            viewMovementBtn.Location = new Point(454, 33);
-            viewMovementBtn.Margin = new Padding(5);
+            viewMovementBtn.Location = new Point(626, 309);
+            viewMovementBtn.Margin = new Padding(11, 5, 5, 5);
             viewMovementBtn.Name = "viewMovementBtn";
             viewMovementBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
             viewMovementBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
             viewMovementBtn.OverrideFocus.Back.Color1 = Color.Khaki;
             viewMovementBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            viewMovementBtn.Size = new Size(320, 110);
+            viewMovementBtn.Size = new Size(148, 110);
             viewMovementBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
             viewMovementBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
             viewMovementBtn.StateCommon.Border.Rounding = 10F;
             viewMovementBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
             viewMovementBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
-            viewMovementBtn.TabIndex = 3;
+            viewMovementBtn.StateCommon.Content.ShortText.MultiLineH = Krypton.Toolkit.PaletteRelativeAlign.Center;
+            viewMovementBtn.TabIndex = 4;
             viewMovementBtn.Values.DropDownArrowColor = Color.Empty;
-            viewMovementBtn.Values.Text = "Inventory";
+            viewMovementBtn.Values.Text = "Product\r\nMovement";
+            // 
+            // viewInventoryBtn
+            // 
+            viewInventoryBtn.Location = new Point(454, 33);
+            viewInventoryBtn.Margin = new Padding(5);
+            viewInventoryBtn.Name = "viewInventoryBtn";
+            viewInventoryBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
+            viewInventoryBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            viewInventoryBtn.OverrideFocus.Back.Color1 = Color.Khaki;
+            viewInventoryBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            viewInventoryBtn.Size = new Size(320, 110);
+            viewInventoryBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
+            viewInventoryBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            viewInventoryBtn.StateCommon.Border.Rounding = 10F;
+            viewInventoryBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
+            viewInventoryBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
+            viewInventoryBtn.TabIndex = 3;
+            viewInventoryBtn.Values.DropDownArrowColor = Color.Empty;
+            viewInventoryBtn.Values.Text = "Inventory";
+            // 
+            // viewDiscountsBtn
+            // 
+            viewDiscountsBtn.Location = new Point(454, 171);
+            viewDiscountsBtn.Margin = new Padding(5, 23, 5, 23);
+            viewDiscountsBtn.Name = "viewDiscountsBtn";
+            viewDiscountsBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
+            viewDiscountsBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            viewDiscountsBtn.OverrideFocus.Back.Color1 = Color.Khaki;
+            viewDiscountsBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            viewDiscountsBtn.Size = new Size(320, 110);
+            viewDiscountsBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
+            viewDiscountsBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            viewDiscountsBtn.StateCommon.Border.Rounding = 10F;
+            viewDiscountsBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
+            viewDiscountsBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
+            viewDiscountsBtn.TabIndex = 2;
+            viewDiscountsBtn.Values.DropDownArrowColor = Color.Empty;
+            viewDiscountsBtn.Values.Text = "Discounts";
             // 
             // viewSalesBtn
             // 
-            viewSalesBtn.Location = new Point(454, 171);
-            viewSalesBtn.Margin = new Padding(5, 23, 5, 23);
+            viewSalesBtn.Location = new Point(454, 309);
+            viewSalesBtn.Margin = new Padding(5, 5, 11, 5);
             viewSalesBtn.Name = "viewSalesBtn";
             viewSalesBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
             viewSalesBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
             viewSalesBtn.OverrideFocus.Back.Color1 = Color.Khaki;
             viewSalesBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            viewSalesBtn.Size = new Size(320, 110);
+            viewSalesBtn.Size = new Size(148, 110);
             viewSalesBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
             viewSalesBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
             viewSalesBtn.StateCommon.Border.Rounding = 10F;
             viewSalesBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
             viewSalesBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
-            viewSalesBtn.TabIndex = 2;
+            viewSalesBtn.TabIndex = 1;
             viewSalesBtn.Values.DropDownArrowColor = Color.Empty;
-            viewSalesBtn.Values.Text = "Discounts";
-            // 
-            // manageProductBtn
-            // 
-            manageProductBtn.Location = new Point(454, 309);
-            manageProductBtn.Margin = new Padding(5, 5, 11, 5);
-            manageProductBtn.Name = "manageProductBtn";
-            manageProductBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
-            manageProductBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            manageProductBtn.OverrideFocus.Back.Color1 = Color.Khaki;
-            manageProductBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            manageProductBtn.Size = new Size(148, 110);
-            manageProductBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
-            manageProductBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
-            manageProductBtn.StateCommon.Border.Rounding = 10F;
-            manageProductBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
-            manageProductBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
-            manageProductBtn.TabIndex = 1;
-            manageProductBtn.Values.DropDownArrowColor = Color.Empty;
-            manageProductBtn.Values.Text = "Sales";
+            viewSalesBtn.Values.Text = "Sales";
             // 
             // newTransactionBtn
             // 
@@ -271,10 +271,10 @@
         private Krypton.Toolkit.KryptonPanel kryptonPanel1;
         private Controls.RoundedKryptonPanel mainButtonPanel;
         private Krypton.Toolkit.KryptonButton newTransactionBtn;
-        private Krypton.Toolkit.KryptonButton viewMovementBtn;
+        private Krypton.Toolkit.KryptonButton viewInventoryBtn;
+        private Krypton.Toolkit.KryptonButton viewDiscountsBtn;
         private Krypton.Toolkit.KryptonButton viewSalesBtn;
-        private Krypton.Toolkit.KryptonButton manageProductBtn;
-        private Krypton.Toolkit.KryptonButton manageDiscountBtn;
+        private Krypton.Toolkit.KryptonButton viewMovementBtn;
         private Controls.RoundedKryptonPanel profilePanel;
         private PictureBox userProfilePictureBox;
         private Krypton.Toolkit.KryptonButton logoutBtn;
