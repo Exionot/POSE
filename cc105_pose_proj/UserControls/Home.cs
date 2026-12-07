@@ -36,6 +36,9 @@ namespace cc105_pose_proj.UserControls
             viewMovementBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.MovementView));
 
+            viewSalesBtn.Click += (_, _) =>
+                NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.SaleView));
+
             logoutBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.Login));
 

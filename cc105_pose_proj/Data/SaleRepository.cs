@@ -43,6 +43,44 @@ namespace cc105_pose_proj.Data
             return list;
         }
 
+        public List<(string Name, decimal Price, int TotalSold)> GetTopProducts(int businessId, DateTime startDate, DateTime endDate)
+        {
+            var list = new List<(string Name, decimal Price, int TotalSold)>();
+            using var conn = DbConnector.GetConnection();
+            conn.Open();
+
+            const string query = @"
+                SELECT
+                    si.name,
+                    MAX(si.price) AS price,
+                    SUM(si.quantity) AS total_sold
+                FROM sale_items si
+                INNER JOIN sales s ON si.sale_id = s.id
+                WHERE s.cashier_id = @cashier_id
+                  AND s.status = 'COMPLETED'
+                  AND s.sale_date >= @start_date
+                  AND s.sale_date < @end_date
+                GROUP BY si.product_id, si.name
+                ORDER BY total_sold DESC";
+
+            using var cmd = new MySqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@cashier_id", businessId);
+            cmd.Parameters.AddWithValue("@start_date", startDate);
+            cmd.Parameters.AddWithValue("@end_date", endDate);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                list.Add((
+                    reader.GetString("name"),
+                    reader.GetDecimal("price"),
+                    Convert.ToInt32(reader["total_sold"])
+                ));
+            }
+
+            return list;
+        }
+
         public Sale? GetById(long id)
         {
             using var conn = DbConnector.GetConnection();

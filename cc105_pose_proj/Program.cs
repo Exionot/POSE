@@ -105,7 +105,9 @@ namespace cc105_pose_proj
             services.AddTransient<Home>();               
             services.AddTransient<MainTransaction>();     
             services.AddTransient<Inventory>();           
-            services.AddTransient<DiscountView>();        
+            services.AddTransient<InventoryMovementView>();
+            services.AddTransient<DiscountView>();
+            services.AddTransient<SaleView>();
             services.AddTransient<ProfileSettingView>();
             services.AddTransient<EditPasswordView>();         
         }

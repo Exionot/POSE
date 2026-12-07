@@ -7,6 +7,8 @@ namespace cc105_pose_proj.Services.Interfaces
     {
         List<Sale> GetSales();
         Sale? GetSaleById(long id);
+        (decimal Daily, decimal Monthly, decimal Yearly) GetRevenueSummary(int businessId, DateTime? referenceDate = null);
+        List<(string Name, decimal Price, int TotalSold)> GetTopProducts(int businessId, RangePeriod period, DateTime? referenceDate = null);
         bool ProcessSale(SaleSummary summary, decimal amountPaid, int businessId, User cashier);
     }
 }
