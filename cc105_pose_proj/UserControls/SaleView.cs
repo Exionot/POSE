@@ -7,12 +7,14 @@ using cc105_pose_proj.Presenters;
 using cc105_pose_proj.Services;
 using cc105_pose_proj.Services.Interfaces;
 using cc105_pose_proj.UserControls.Interfaces;
+using cc105_pose_proj.Forms;
 
 namespace cc105_pose_proj.UserControls
 {
     public partial class SaleView : UserControl, ISaleView
     {
         public event EventHandler<RangePeriod>? RangePeriodChanged;
+        public event EventHandler<long>? OpenSaleRequest;
         public event EventHandler? BackRequest;
 
         private readonly SaleViewPresenter _presenter;
@@ -105,13 +107,18 @@ namespace cc105_pose_proj.UserControls
             }
         }
 
-        public void SetSales(List<(long SaleId, DateTime CreatedAt)> sales)
+        public void SetSales(List<Sale> sales)
         {
             _sales.Rows.Clear();
             foreach (var sale in sales)
             {
-                _sales.Rows.Add(sale.SaleId, sale.CreatedAt);
+                _sales.Rows.Add(sale.Id, sale.CreatedAt);
             }
+        }
+
+        public void OpenSaleDialog(Sale sale)
+        {
+            PopupForm.Open(this, new OpenSale(sale), $"Sale {sale.Id}", showExit: true, customSize: true);
         }
 
         private void SetupGridColumns()
@@ -251,6 +258,21 @@ namespace cc105_pose_proj.UserControls
         private void SaleView_Load(object sender, EventArgs e)
         {
 
+        }
+
+        private void salesGrid_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0)
+                return;
+
+            if (salesGrid.Columns[e.ColumnIndex].Name != "Open")
+                return;
+
+            long saleId = Convert.ToInt64(
+                salesGrid.Rows[e.RowIndex].Cells["Sale ID"].Value
+            );
+
+            OpenSaleRequest?.Invoke(this, saleId);
         }
     }
 }

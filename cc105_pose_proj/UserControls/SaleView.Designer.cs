@@ -145,6 +145,7 @@
             salesGrid.StateCommon.HeaderRow.Back.Color2 = SystemColors.Control;
             salesGrid.StateSelected.DataCell.Back.Color1 = Color.Wheat;
             salesGrid.TabIndex = 12;
+            salesGrid.CellContentClick += salesGrid_CellContentClick;
             // 
             // salesLabel
             // 

@@ -12,6 +12,7 @@ namespace cc105_pose_proj.Presenters
         private readonly ISaleView _view;
         private readonly INavigator _nav;
         private readonly ISaleService _saleService;
+        private readonly Dictionary<long, Sale> _sales = new();
         private Business? _currentBusiness;
         private RangePeriod _selectedPeriod = RangePeriod.Daily;
 
@@ -23,6 +24,7 @@ namespace cc105_pose_proj.Presenters
 
             _view.BackRequest += (_, _) => _nav.NavigateTo<Home>();
             _view.RangePeriodChanged += OnRangePeriodChanged;
+            _view.OpenSaleRequest += OpenSaleRequest;
 
             _view.SetRangePeriods(Enum.GetValues<RangePeriod>(), _selectedPeriod);
             LoadData();
@@ -38,6 +40,14 @@ namespace cc105_pose_proj.Presenters
         {
             _selectedPeriod = period;
             LoadTopProducts();
+        }
+
+        private void OpenSaleRequest(object? sender, long saleId)
+        {
+            if (!_sales.TryGetValue(saleId, out var sale))
+                return;
+
+            _view.OpenSaleDialog(sale);
         }
 
         private void LoadData()
@@ -71,13 +81,16 @@ namespace cc105_pose_proj.Presenters
         {
             if (_currentBusiness == null)
             {
-                _view.SetSales([]);
                 return;
             }
 
             var sales = _saleService.GetSalesByBusinessId(_currentBusiness.Id)
-                .Select(s => (s.Id, s.CreatedAt))
                 .ToList();
+
+            _sales.Clear();
+
+            foreach (var sale in sales)
+                _sales[sale.Id] = sale;
 
             _view.SetSales(sales);
         }

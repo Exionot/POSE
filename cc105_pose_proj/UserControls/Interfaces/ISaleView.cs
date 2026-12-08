@@ -1,4 +1,5 @@
-﻿using cc105_pose_proj.Services;
+﻿using cc105_pose_proj.Models;
+using cc105_pose_proj.Services;
 
 namespace cc105_pose_proj.UserControls.Interfaces
 {
@@ -13,9 +14,11 @@ namespace cc105_pose_proj.UserControls.Interfaces
 
         void SetRangePeriods(IEnumerable<RangePeriod> periods, RangePeriod selectedPeriod);
         void SetTopProducts(List<(string Name, decimal Price, int TotalSold)> products);
-        void SetSales(List<(long SaleId, DateTime CreatedAt)> sales);
+        void SetSales(List<Sale> sales);
+        void OpenSaleDialog(Sale sale);
 
         event EventHandler<RangePeriod>? RangePeriodChanged;
+        event EventHandler<long> OpenSaleRequest;
         event EventHandler? BackRequest;
     }
 }

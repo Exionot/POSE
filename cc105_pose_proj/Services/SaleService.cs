@@ -50,10 +50,17 @@ namespace cc105_pose_proj.Services
             var sale = _saleRepo.GetById(id);
             if (sale == null) return null;
 
-            if (!IsAdmin && sale.CashierId != CurrentBusinessId)
+            if (!IsAdmin && sale.Cashier.Id != CurrentBusinessId)
                 return null;
 
             return sale;
+        }
+
+        public List<(String ItemName, int Quantity, decimal Price, decimal Subtotal)> GetSaleItems(long id)
+        {
+            if (CurrentUser == null) return [];
+
+            return _saleRepo.GetSaleItems(id);
         }
 
         public (decimal Daily, decimal Monthly, decimal Yearly) GetRevenueSummary(int businessId, DateTime? referenceDate = null)
@@ -108,7 +115,11 @@ namespace cc105_pose_proj.Services
 
             var sale = new Sale
             {
-                CashierId = businessId,
+                Cashier = new Business
+                {
+                    Id = businessId,
+                    Name = cashier.Business?.Name ?? string.Empty
+                },
                 SaleDate = DateTime.Now,
                 Subtotal = summary.Subtotal,
                 Discount = summary.TotalSaved,
