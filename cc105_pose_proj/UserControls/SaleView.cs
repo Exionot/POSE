@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Data;
+using Krypton.Toolkit;
 using cc105_pose_proj.Models;
 using cc105_pose_proj.Navigation;
 using cc105_pose_proj.Presenters;
@@ -16,6 +17,7 @@ namespace cc105_pose_proj.UserControls
 
         private readonly SaleViewPresenter _presenter;
         private readonly DataTable _topProducts = new();
+        private readonly DataTable _sales = new();
         private bool _isBindingRangePeriods;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -103,6 +105,15 @@ namespace cc105_pose_proj.UserControls
             }
         }
 
+        public void SetSales(List<(long SaleId, DateTime CreatedAt)> sales)
+        {
+            _sales.Rows.Clear();
+            foreach (var sale in sales)
+            {
+                _sales.Rows.Add(sale.SaleId, sale.CreatedAt);
+            }
+        }
+
         private void SetupGridColumns()
         {
             _topProducts.Columns.Add("#", typeof(int));
@@ -116,6 +127,38 @@ namespace cc105_pose_proj.UserControls
             topProductGrid.Columns["Name"]!.FillWeight = 46f;
             topProductGrid.Columns["Price"]!.FillWeight = 21f;
             topProductGrid.Columns["Total Sold"]!.FillWeight = 21f;
+
+            SetupSalesGridColumns();
+        }
+
+        private void SetupSalesGridColumns()
+        {
+            _sales.Columns.Add("Sale ID", typeof(long));
+            _sales.Columns.Add("Created At", typeof(DateTime));
+
+            salesGrid.DataSource = _sales;
+            salesGrid.Columns["Sale ID"]!.FillWeight = 18f;
+            salesGrid.Columns["Created At"]!.FillWeight = 32f;
+
+            var buttonPalette = new KryptonCustomPaletteBase();
+            buttonPalette.ButtonStyles.ButtonCustom1.StateCommon.Back.Color1 = Color.Goldenrod;
+            buttonPalette.ButtonStyles.ButtonCustom1.StateCommon.Back.ColorStyle = PaletteColorStyle.Solid;
+            buttonPalette.ButtonStyles.ButtonCustom1.StateCommon.Border.Rounding = 5F;
+            buttonPalette.ButtonStyles.ButtonCustom1.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
+            buttonPalette.ButtonStyles.ButtonCustom1.StateCommon.Content.ShortText.Font = new Font("Inter", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            salesGrid.Palette = buttonPalette;
+
+            var openColumn = new KryptonDataGridViewButtonColumn
+            {
+                Name = "Open",
+                HeaderText = string.Empty,
+                Text = "Open",
+                UseColumnTextForButtonValue = true,
+                ButtonStyle = ButtonStyle.Custom1,
+                FillWeight = 10f
+            };
+
+            salesGrid.Columns.Add(openColumn);
         }
 
         private void SaleView_Resize(object sender, EventArgs e)
@@ -136,6 +179,14 @@ namespace cc105_pose_proj.UserControls
             rightPanel.Width = (mainViewPanel.Width / 2) - mainViewPanel.Padding.Right - rightPanel.Margin.Left;
             rightPanel.Top = mainViewPanel.Padding.Top;
             rightPanel.Left = mainViewPanel.Width - mainViewPanel.Padding.Right - rightPanel.Width;
+
+            leftPanel.Height = mainViewPanel.Height - mainViewPanel.Padding.Top - mainViewPanel.Padding.Bottom;
+            leftPanel.Width = (mainViewPanel.Width / 2) - mainViewPanel.Padding.Left - rightPanel.Margin.Right;
+            leftPanel.Top = mainViewPanel.Padding.Top;
+            leftPanel.Left = mainViewPanel.Padding.Left;
+
+            salesGrid.Height = leftPanel.Height - salesLabel.Height;
+            salesGrid.Top = salesLabel.Bottom;
 
             revenueStatPanel.Width = rightPanel.ClientSize.Width - rightPanel.Padding.Left - rightPanel.Padding.Right - revenueStatPanel.Margin.Left - revenueStatPanel.Margin.Right;
             revenueStatPanel.Height = (int)(rightPanel.Height * 0.45);

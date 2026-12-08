@@ -35,6 +35,14 @@ namespace cc105_pose_proj.Services
             return _saleRepo.GetByBusinessId(CurrentBusinessId.Value);
         }
 
+        public List<Sale> GetSalesByBusinessId(int businessId)
+        {
+            if (CurrentUser == null) return [];
+            if (!IsAdmin && CurrentBusinessId != businessId) return [];
+
+            return _saleRepo.GetByBusinessId(businessId);
+        }
+
         public Sale? GetSaleById(long id)
         {
             if (CurrentUser == null) return null;

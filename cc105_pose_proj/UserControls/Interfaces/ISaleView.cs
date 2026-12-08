@@ -13,6 +13,7 @@ namespace cc105_pose_proj.UserControls.Interfaces
 
         void SetRangePeriods(IEnumerable<RangePeriod> periods, RangePeriod selectedPeriod);
         void SetTopProducts(List<(string Name, decimal Price, int TotalSold)> products);
+        void SetSales(List<(long SaleId, DateTime CreatedAt)> sales);
 
         event EventHandler<RangePeriod>? RangePeriodChanged;
         event EventHandler? BackRequest;

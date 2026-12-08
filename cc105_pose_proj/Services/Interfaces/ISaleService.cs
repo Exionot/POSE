@@ -6,6 +6,7 @@ namespace cc105_pose_proj.Services.Interfaces
     public interface ISaleService
     {
         List<Sale> GetSales();
+        List<Sale> GetSalesByBusinessId(int businessId);
         Sale? GetSaleById(long id);
         (decimal Daily, decimal Monthly, decimal Yearly) GetRevenueSummary(int businessId, DateTime? referenceDate = null);
         List<(string Name, decimal Price, int TotalSold)> GetTopProducts(int businessId, RangePeriod period, DateTime? referenceDate = null);

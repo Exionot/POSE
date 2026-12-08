@@ -54,6 +54,7 @@ namespace cc105_pose_proj.Presenters
                 _view.MonthlyRevenue = zeroRevenue;
                 _view.YearlyRevenue = zeroRevenue;
                 _view.SetTopProducts([]);
+                _view.SetSales([]);
                 return;
             }
 
@@ -62,7 +63,23 @@ namespace cc105_pose_proj.Presenters
             _view.MonthlyRevenue = monthly.ToString("C2");
             _view.YearlyRevenue = yearly.ToString("C2");
 
+            LoadSales();
             LoadTopProducts();
+        }
+
+        private void LoadSales()
+        {
+            if (_currentBusiness == null)
+            {
+                _view.SetSales([]);
+                return;
+            }
+
+            var sales = _saleService.GetSalesByBusinessId(_currentBusiness.Id)
+                .Select(s => (s.Id, s.CreatedAt))
+                .ToList();
+
+            _view.SetSales(sales);
         }
 
         private void LoadTopProducts()

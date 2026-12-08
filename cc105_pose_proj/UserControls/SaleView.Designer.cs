@@ -30,8 +30,12 @@
         {
             kryptonPanel1 = new Krypton.Toolkit.KryptonPanel();
             mainViewPanel = new cc105_pose_proj.Controls.RoundedKryptonPanel();
+            leftPanel = new Panel();
+            salesGrid = new Krypton.Toolkit.KryptonDataGridView();
+            salesLabel = new Label();
             rightPanel = new Panel();
             revenueStatPanel = new Panel();
+            label1 = new Label();
             revenueBoxContainer = new Panel();
             yearlyPanel = new cc105_pose_proj.Controls.RoundedKryptonPanel();
             yearLabel = new Label();
@@ -49,11 +53,12 @@
             rangeComboBox = new Krypton.Toolkit.KryptonComboBox();
             headerPanel = new cc105_pose_proj.Controls.RoundedKryptonPanel();
             backBtn = new Krypton.Toolkit.KryptonButton();
-            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)kryptonPanel1).BeginInit();
             kryptonPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)mainViewPanel).BeginInit();
             mainViewPanel.SuspendLayout();
+            leftPanel.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)salesGrid).BeginInit();
             rightPanel.SuspendLayout();
             revenueStatPanel.SuspendLayout();
             revenueBoxContainer.SuspendLayout();
@@ -83,6 +88,7 @@
             // 
             // mainViewPanel
             // 
+            mainViewPanel.Controls.Add(leftPanel);
             mainViewPanel.Controls.Add(rightPanel);
             mainViewPanel.CornerRadius = 20;
             mainViewPanel.Location = new Point(30, 160);
@@ -92,6 +98,64 @@
             mainViewPanel.Size = new Size(969, 485);
             mainViewPanel.StateCommon.Color1 = SystemColors.Control;
             mainViewPanel.TabIndex = 1;
+            // 
+            // leftPanel
+            // 
+            leftPanel.BackColor = SystemColors.Control;
+            leftPanel.Controls.Add(salesGrid);
+            leftPanel.Controls.Add(salesLabel);
+            leftPanel.Location = new Point(30, 30);
+            leftPanel.Margin = new Padding(0, 0, 15, 0);
+            leftPanel.Name = "leftPanel";
+            leftPanel.Size = new Size(415, 425);
+            leftPanel.TabIndex = 1;
+            // 
+            // salesGrid
+            // 
+            salesGrid.AllowUserToAddRows = false;
+            salesGrid.AllowUserToDeleteRows = false;
+            salesGrid.AllowUserToResizeRows = false;
+            salesGrid.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            salesGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            salesGrid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            salesGrid.BorderStyle = BorderStyle.None;
+            salesGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            salesGrid.Location = new Point(0, 42);
+            salesGrid.Margin = new Padding(0, 15, 0, 0);
+            salesGrid.MultiSelect = false;
+            salesGrid.Name = "salesGrid";
+            salesGrid.ReadOnly = true;
+            salesGrid.RowHeadersVisible = false;
+            salesGrid.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            salesGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            salesGrid.Size = new Size(415, 383);
+            salesGrid.StateCommon.Background.Color1 = SystemColors.Control;
+            salesGrid.StateCommon.BackStyle = Krypton.Toolkit.PaletteBackStyle.GridBackgroundList;
+            salesGrid.StateCommon.DataCell.Back.Color1 = SystemColors.Control;
+            salesGrid.StateCommon.DataCell.Border.Color1 = SystemColors.ActiveBorder;
+            salesGrid.StateCommon.DataCell.Border.DrawBorders = Krypton.Toolkit.PaletteDrawBorders.Top | Krypton.Toolkit.PaletteDrawBorders.Bottom;
+            salesGrid.StateCommon.DataCell.Content.Font = new Font("Inter", 11.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            salesGrid.StateCommon.DataCell.Content.Padding = new Padding(5);
+            salesGrid.StateCommon.HeaderColumn.Back.Color1 = Color.Goldenrod;
+            salesGrid.StateCommon.HeaderColumn.Back.Color2 = Color.Goldenrod;
+            salesGrid.StateCommon.HeaderColumn.Border.DrawBorders = Krypton.Toolkit.PaletteDrawBorders.None;
+            salesGrid.StateCommon.HeaderColumn.Content.Color1 = SystemColors.Control;
+            salesGrid.StateCommon.HeaderColumn.Content.Font = new Font("Inter", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            salesGrid.StateCommon.HeaderRow.Back.Color1 = SystemColors.Control;
+            salesGrid.StateCommon.HeaderRow.Back.Color2 = SystemColors.Control;
+            salesGrid.StateSelected.DataCell.Back.Color1 = Color.Wheat;
+            salesGrid.TabIndex = 12;
+            // 
+            // salesLabel
+            // 
+            salesLabel.AutoSize = true;
+            salesLabel.Font = new Font("Inter", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            salesLabel.Location = new Point(0, 0);
+            salesLabel.Margin = new Padding(0);
+            salesLabel.Name = "salesLabel";
+            salesLabel.Size = new Size(62, 27);
+            salesLabel.TabIndex = 13;
+            salesLabel.Text = "Sales";
             // 
             // rightPanel
             // 
@@ -116,6 +180,17 @@
             revenueStatPanel.Name = "revenueStatPanel";
             revenueStatPanel.Size = new Size(549, 199);
             revenueStatPanel.TabIndex = 0;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Inter", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label1.Location = new Point(0, 0);
+            label1.Margin = new Padding(0);
+            label1.Name = "label1";
+            label1.Size = new Size(146, 27);
+            label1.TabIndex = 12;
+            label1.Text = "Sales Revenue";
             // 
             // revenueBoxContainer
             // 
@@ -358,17 +433,6 @@
             backBtn.Values.DropDownArrowColor = Color.Empty;
             backBtn.Values.Text = "↩";
             // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Inter", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.Location = new Point(0, 0);
-            label1.Margin = new Padding(0);
-            label1.Name = "label1";
-            label1.Size = new Size(146, 27);
-            label1.TabIndex = 12;
-            label1.Text = "Sales Revenue";
-            // 
             // SaleView
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -385,6 +449,9 @@
             kryptonPanel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)mainViewPanel).EndInit();
             mainViewPanel.ResumeLayout(false);
+            leftPanel.ResumeLayout(false);
+            leftPanel.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)salesGrid).EndInit();
             rightPanel.ResumeLayout(false);
             revenueStatPanel.ResumeLayout(false);
             revenueStatPanel.PerformLayout();
@@ -431,5 +498,8 @@
         private Label yearLabel;
         private Label yearlyRevenueLabel;
         private Label label1;
+        private Panel leftPanel;
+        private Krypton.Toolkit.KryptonDataGridView salesGrid;
+        private Label salesLabel;
     }
 }
