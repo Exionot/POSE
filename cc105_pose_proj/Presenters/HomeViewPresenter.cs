@@ -58,26 +58,12 @@ namespace cc105_pose_proj.Presenters
             switch (e.Target)
             {
                 case NavigationTarget.MainTransaction:
-                    var user = Session.CurrentUser;
-
-                    if (user == null) return;
-
-                    if (user.IsAdmin)
-                    {
-                        var selectedBusiness = _view.OpenSelectBusinessDialog(_businessService, _dialogService);
-
-                        if (selectedBusiness == null)
-                        {
-                            return; 
-                        }
-
-                        _nav.NavigateTo<MainTransaction>(tx => tx.Initialize(selectedBusiness));
-                    }
-                    else
-                    {
-                        _nav.NavigateTo<MainTransaction>(tx => tx.Initialize(user.Business!));
-                    }
+                {
+                    var business = ResolveTargetBusiness();
+                    if (business != null)
+                        _nav.NavigateTo<MainTransaction>(tx => tx.Initialize(business));
                     break;
+                }
 
                 case NavigationTarget.Inventory:
                     _nav.NavigateTo<Inventory>();
@@ -90,6 +76,14 @@ namespace cc105_pose_proj.Presenters
                 case NavigationTarget.MovementView:
                     _nav.NavigateTo<InventoryMovementView>();
                     break;
+
+                case NavigationTarget.SaleView:
+                {
+                    var business = ResolveTargetBusiness();
+                    if (business != null)
+                        _nav.NavigateTo<SaleView>(sv => sv.Initialize(business));
+                    break;
+                }
 
                 case NavigationTarget.Login:
                     if (_dialogService.Confirm("Are you sure you want to logout?", "Log Out"))
@@ -105,6 +99,16 @@ namespace cc105_pose_proj.Presenters
         {
             _view.OpenSettingsDialog();
             LoadUserData(); 
+        }
+
+        private Models.Business? ResolveTargetBusiness()
+        {
+            var user = Session.CurrentUser;
+            if (user == null) return null;
+
+            return user.IsAdmin
+                ? _view.OpenSelectBusinessDialog(_businessService, _dialogService)
+                : user.Business;
         }
     }
 }

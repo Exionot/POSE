@@ -11,7 +11,7 @@ namespace cc105_pose_proj.Models
     public class Sale
     {
         public long Id { get; set; }
-        public required int CashierId { get; set; } // References business.id
+        public required Business Cashier { get; set; }
         public DateTime SaleDate { get; set; } = DateTime.Now;
         public decimal Subtotal { get; set; }
         public decimal Discount { get; set; }
