@@ -38,11 +38,24 @@ namespace cc105_pose_proj.Services
             return _userRepo.GetById(id);
         }
 
+        public bool UsernameExists(string username, int? excludeUserId = null)
+        {
+            if (CurrentUser == null || string.IsNullOrWhiteSpace(username)) return false;
+
+            return _userRepo.GetAll().Any(u =>
+                u.Id != excludeUserId &&
+                string.Equals(u.Username.Trim(), username.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
         public bool CreateUser(User user, string password, string imageSourcePath)
         {
             if (CurrentUser == null || !IsAdmin) return false;
 
             if (string.IsNullOrWhiteSpace(password)) return false;
+
+            if (password.Length < 8) return false;
+
+            if (UsernameExists(user.Username)) return false;
 
             string savedImageName = ImgUtil.SaveImg(imageSourcePath);
             user.Image = savedImageName;
@@ -74,6 +87,8 @@ namespace cc105_pose_proj.Services
 
             var existing = GetUserById(user.Id);
             if (existing == null) return false;
+
+            if (UsernameExists(user.Username, user.Id)) return false;
 
             if (!IsAdmin)
                 user.IsAdmin = existing.IsAdmin;
@@ -110,6 +125,7 @@ namespace cc105_pose_proj.Services
             if (!IsAdmin && CurrentUser.Id != userId) return false;
 
             if (string.IsNullOrWhiteSpace(newPassword)) return false;
+            if (newPassword.Length < 8) return false;
             if (string.IsNullOrWhiteSpace(currentPassword)) return false;
 
             string? storedHash = _userRepo.GetPasswordHash(userId);

@@ -6,21 +6,24 @@ namespace cc105_pose_proj.UserControls.Interfaces
     {
         string Username { get; set; }
         string Password { get; set; }
+        string BusinessName { get; set; }
+        bool BusinessRowVisible { set; }
         Image? SelectedImage { get; set; }
-        Business? SelectedBusiness { get; set; }
-        bool BusinessSelectionEnabled { set; }
         bool PasswordControlEnabled { set; }
+        bool EditPasswordButtonVisible { set; }
+        bool IsAdmin { get; set; }
+        bool AdminControlVisible { set; }
         bool IsPasswordShown { get; set; }
         char PasswordChar { set; }
 
         void Close(DialogResult dialogResult);
-        void SetBusinesses(List<Business> businesses);
         void OpenEditPasswordDialog(User user);
 
         event EventHandler? ImageSelectRequest;
         event EventHandler? EditPasswordRequest;
         event EventHandler? SaveRequest;
         event EventHandler? ToggleShowPasswordRequest;
+        event EventHandler? AdminToggleRequest;
         event EventHandler? BackRequest;
     }
 }

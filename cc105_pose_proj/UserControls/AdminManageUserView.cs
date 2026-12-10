@@ -12,15 +12,20 @@ namespace cc105_pose_proj.UserControls
     public partial class AdminManageUserView : UserControl, IManageUserView
     {
         public event EventHandler<User>? OpenDialogRequest;
+        public event EventHandler<User>? DeleteUserRequest;
         public event EventHandler? BackRequest;
 
         private readonly AdminManageUserPresenter _presenter;
 
-        public AdminManageUserView(INavigator nav, IUserService userService, IBusinessService businessService)
+        public AdminManageUserView(
+            INavigator nav, 
+            IUserService userService, 
+            IBusinessService businessService,
+            IDialogService dialogService)
         {
             InitializeComponent();
 
-            _presenter = new AdminManageUserPresenter(this, nav, userService, businessService);
+            _presenter = new AdminManageUserPresenter(this, nav, userService, businessService, dialogService);
 
             addButton.Click += (_, _) => OpenDialogRequest?.Invoke(this, null!);
             backBtn.Click += (_, _) => BackRequest?.Invoke(this, EventArgs.Empty);
@@ -28,12 +33,21 @@ namespace cc105_pose_proj.UserControls
 
         public void SetupUsers(List<User> users)
         {
-
+            userTicketFlowPanel.Controls.Clear();
+            foreach (var user in users)
+            {
+                var userTicket = new UserTicket(user);
+                userTicket.EditRequest += (_, _) => OpenDialogRequest?.Invoke(this, user);
+                userTicket.DeleteRequest += (_, _) => DeleteUserRequest?.Invoke(this, user);
+                userTicketFlowPanel.Controls.Add(userTicket);
+            }
         }
 
         public void OpenEditUserDialog(User user)
         {
+            var view = ActivatorUtilities.CreateInstance<ProfileSettingView>(Program.ServiceProvider, user);
 
+            PopupForm.Open(this, view, "Settings", customSize: true);
         }
 
         public void OpenCreateUserDialog()

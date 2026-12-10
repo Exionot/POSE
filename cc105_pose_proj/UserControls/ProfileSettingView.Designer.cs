@@ -43,14 +43,14 @@
             passwordField = new Krypton.Toolkit.KryptonTextBox();
             passwordLabel = new Label();
             businessRowPanel = new Panel();
-            businessComboBox = new Krypton.Toolkit.KryptonComboBox();
+            businessField = new Krypton.Toolkit.KryptonTextBox();
             businessLabel = new Label();
+            adminCheckBox = new Krypton.Toolkit.KryptonCheckBox();
             headerPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)profilePictureBox).BeginInit();
             nameRowpanel.SuspendLayout();
             passwordRowPanel.SuspendLayout();
             businessRowPanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)businessComboBox).BeginInit();
             SuspendLayout();
             // 
             // headerPanel
@@ -168,6 +168,7 @@
             // passwordRowPanel
             // 
             passwordRowPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            passwordRowPanel.Controls.Add(adminCheckBox);
             passwordRowPanel.Controls.Add(showPasswordCheckBox);
             passwordRowPanel.Controls.Add(editPasswordBtn);
             passwordRowPanel.Controls.Add(passwordField);
@@ -182,7 +183,7 @@
             // showPasswordCheckBox
             // 
             showPasswordCheckBox.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            showPasswordCheckBox.Location = new Point(25, 65);
+            showPasswordCheckBox.Location = new Point(25, 67);
             showPasswordCheckBox.Margin = new Padding(5, 3, 0, 0);
             showPasswordCheckBox.Name = "showPasswordCheckBox";
             showPasswordCheckBox.Size = new Size(117, 19);
@@ -238,7 +239,7 @@
             // businessRowPanel
             // 
             businessRowPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            businessRowPanel.Controls.Add(businessComboBox);
+            businessRowPanel.Controls.Add(businessField);
             businessRowPanel.Controls.Add(businessLabel);
             businessRowPanel.Location = new Point(0, 447);
             businessRowPanel.Margin = new Padding(0);
@@ -247,21 +248,19 @@
             businessRowPanel.Size = new Size(359, 80);
             businessRowPanel.TabIndex = 5;
             // 
-            // businessComboBox
+            // businessField
             // 
-            businessComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            businessComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            businessComboBox.Location = new Point(20, 32);
-            businessComboBox.Margin = new Padding(0);
-            businessComboBox.MinimumSize = new Size(0, 30);
-            businessComboBox.Name = "businessComboBox";
-            businessComboBox.Size = new Size(319, 30);
-            businessComboBox.StateCommon.ComboBox.Border.Rounding = 5F;
-            businessComboBox.StateCommon.ComboBox.Content.Font = new Font("Inter", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            businessComboBox.StateCommon.ComboBox.Content.Padding = new Padding(5, -1, 15, -1);
-            businessComboBox.StateCommon.Item.Content.Padding = new Padding(5);
-            businessComboBox.StateCommon.Item.Content.ShortText.Font = new Font("Inter", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            businessComboBox.TabIndex = 5;
+            businessField.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            businessField.Location = new Point(20, 32);
+            businessField.Margin = new Padding(0);
+            businessField.Name = "businessField";
+            businessField.Size = new Size(319, 31);
+            businessField.StateCommon.Border.Color1 = SystemColors.ControlDark;
+            businessField.StateCommon.Border.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            businessField.StateCommon.Border.Rounding = 5F;
+            businessField.StateCommon.Content.Font = new Font("Inter", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            businessField.StateCommon.Content.Padding = new Padding(5);
+            businessField.TabIndex = 3;
             // 
             // businessLabel
             // 
@@ -273,6 +272,18 @@
             businessLabel.Size = new Size(75, 22);
             businessLabel.TabIndex = 0;
             businessLabel.Text = "Business";
+            // 
+            // adminCheckBox
+            // 
+            adminCheckBox.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            adminCheckBox.Location = new Point(278, 67);
+            adminCheckBox.Margin = new Padding(5, 3, 0, 0);
+            adminCheckBox.Name = "adminCheckBox";
+            adminCheckBox.Size = new Size(61, 19);
+            adminCheckBox.StateCommon.ShortText.Color1 = SystemColors.ControlText;
+            adminCheckBox.StateCommon.ShortText.Font = new Font("Inter", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            adminCheckBox.TabIndex = 5;
+            adminCheckBox.Values.Text = "Admin";
             // 
             // ProfileSettingView
             // 
@@ -295,7 +306,6 @@
             passwordRowPanel.PerformLayout();
             businessRowPanel.ResumeLayout(false);
             businessRowPanel.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)businessComboBox).EndInit();
             ResumeLayout(false);
         }
 
@@ -315,7 +325,8 @@
         private Krypton.Toolkit.KryptonButton editPasswordBtn;
         private Panel businessRowPanel;
         private Label businessLabel;
-        private Krypton.Toolkit.KryptonComboBox businessComboBox;
         private Krypton.Toolkit.KryptonCheckBox showPasswordCheckBox;
+        private Krypton.Toolkit.KryptonTextBox businessField;
+        private Krypton.Toolkit.KryptonCheckBox adminCheckBox;
     }
 }

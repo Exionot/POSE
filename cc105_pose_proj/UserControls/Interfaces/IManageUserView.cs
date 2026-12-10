@@ -9,6 +9,7 @@ namespace cc105_pose_proj.UserControls.Interfaces
         void OpenCreateUserDialog();
 
         event EventHandler<User>? OpenDialogRequest; 
+        event EventHandler<User>? DeleteUserRequest;
         event EventHandler? BackRequest;
     }
 }

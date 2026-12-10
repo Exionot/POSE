@@ -8,6 +8,7 @@ namespace cc105_pose_proj.Services.Interfaces
         bool DeleteBusiness(int id);
         Business? GetBusinessById(int id);
         List<Business> GetBusinesses();
+        bool BusinessNameExists(string businessName, int? excludeBusinessId = null);
         bool UpdateBusiness(Business business);
     }
 }
