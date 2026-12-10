@@ -6,6 +6,7 @@ namespace cc105_pose_proj.Services.Interfaces
     {
         List<User> GetUsers();
         User? GetUserById(int id);
+        bool UsernameExists(string username, int? excludeUserId = null);
         bool CreateUser(User user, string password, string imageSourcePath);
         bool UpdateUser(User user, string? newImagePath = null);
         bool DeleteUser(int id);

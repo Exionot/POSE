@@ -34,6 +34,7 @@ namespace cc105_pose_proj.Presenters
             _view.ImageSelectRequest += ImageSelectRequest;
             _view.ToggleShowPasswordRequest += ToggleShowPasswordRequest;
             _view.EditPasswordRequest += EditPasswordRequest;
+            _view.AdminToggleRequest += AdminToggleRequest;
 
             LoadData();
         }
@@ -44,13 +45,15 @@ namespace cc105_pose_proj.Presenters
 
             _view.SelectedImage = LoadProfileImage();
 
-            var businesses = _businessService.GetBusinesses();
-            _view.SetBusinesses(businesses);
-            _view.SelectedBusiness = businesses.FirstOrDefault(b => b.Id == _user?.Business?.Id);
+            _view.BusinessName = _user?.Business?.Name ?? string.Empty;
+            _view.BusinessRowVisible = _user is null || !_user.IsAdmin;
             _view.Username = _user?.Username ?? string.Empty;
 
-            _view.BusinessSelectionEnabled = CanEditBusiness(currentUser);
             _view.PasswordControlEnabled = _user == null;
+            _view.EditPasswordButtonVisible = _user != null;
+            _view.IsAdmin = _user?.IsAdmin ?? false;
+            _view.AdminControlVisible = IsCreate;
+            _view.PasswordChar = '●';
         }
 
         private Image? LoadProfileImage()
@@ -64,18 +67,10 @@ namespace cc105_pose_proj.Presenters
             return new Bitmap(temp);
         }
 
-        private bool CanEditBusiness(User? current)
-        {
-            if (current is null || !current.IsAdmin) return false;
-            if (_user is null) return true;    
-
-
-            return current.Id != _user.Id && !_user.IsAdmin;
-        }
-
         private bool HasUnsavedChanges() =>
             _view.Username.Trim() != (_user?.Username ?? string.Empty)
-            || _view.SelectedBusiness?.Id != _user?.Business?.Id
+            || _view.BusinessName.Trim() != (_user?.Business?.Name ?? string.Empty)
+            || _view.IsAdmin != (_user?.IsAdmin ?? false)
             || _selectedImagePath != null
             || !string.IsNullOrEmpty(_view.Password);
 
@@ -93,6 +88,12 @@ namespace cc105_pose_proj.Presenters
         private void ToggleShowPasswordRequest(object? sender, EventArgs e)
         {
             _view.PasswordChar = _view.IsPasswordShown ? '\0' : '●';
+        }
+
+        private void AdminToggleRequest(object? sender, EventArgs e)
+        {
+            if (IsCreate)
+                _view.BusinessRowVisible = !_view.IsAdmin;
         }
 
         private void BackRequest(object? sender, EventArgs e)
@@ -114,6 +115,10 @@ namespace cc105_pose_proj.Presenters
         {
             string username = _view.Username.Trim();
             string password = _view.Password.Trim();
+            string businessName = _view.BusinessName.Trim();
+
+            bool isAdmin = IsCreate && _view.IsAdmin;
+            bool showBusiness = !isAdmin && (IsCreate || !_user!.IsAdmin);
 
             if (string.IsNullOrEmpty(username))
             {
@@ -121,9 +126,33 @@ namespace cc105_pose_proj.Presenters
                 return;
             }
 
+            if (_userService.UsernameExists(username, _user?.Id))
+            {
+                _dialogService.ShowWarning("Username already exists!", "Save");
+                return;
+            }
+
+            if (showBusiness && string.IsNullOrWhiteSpace(businessName))
+            {
+                _dialogService.ShowWarning("Business cannot be blank!", "Save");
+                return;
+            }
+
+            if (showBusiness && _businessService.BusinessNameExists(businessName, _user?.Business?.Id))
+            {
+                _dialogService.ShowWarning("Business name already exists!", "Save");
+                return;
+            }
+
             if (IsCreate && string.IsNullOrEmpty(password))
             {
                 _dialogService.ShowWarning("Password cannot be blank!", "Save");
+                return;
+            }
+
+            if (IsCreate && password.Length < 8)
+            {
+                _dialogService.ShowWarning("Password must be at least 8 characters!", "Save");
                 return;
             }
 
@@ -139,23 +168,58 @@ namespace cc105_pose_proj.Presenters
 
             if (IsCreate)
             {
+                Business? newBusiness = null;
+                if (!isAdmin)
+                {
+                    newBusiness = new Business { Name = businessName };
+                    if (!_businessService.CreateBusiness(newBusiness))
+                    {
+                        _dialogService.ShowError("Failed to create business. Please try again.", "Save");
+                        return;
+                    }
+                }
+
                 var newUser = new User
                 {
                     Username = username,
-                    IsAdmin = false,
-                    Business = _view.SelectedBusiness
+                    IsAdmin = isAdmin,
+                    Business = newBusiness
                 };
 
                 success = _userService.CreateUser(newUser, password, _selectedImagePath!);
+
+                if (!success && newBusiness != null)
+                    _businessService.DeleteBusiness(newBusiness.Id);
             }
             else
             {
+                Business? businessForUser = _user!.Business;
+
+                if (showBusiness && businessForUser == null)
+                {
+                    businessForUser = new Business { Name = businessName };
+                    if (!_businessService.CreateBusiness(businessForUser))
+                    {
+                        _dialogService.ShowError("Failed to create business. Please try again.", "Save");
+                        return;
+                    }
+                }
+                else if (showBusiness && businessName != businessForUser!.Name)
+                {
+                    businessForUser = new Business { Id = businessForUser.Id, Name = businessName };
+                    if (!_businessService.UpdateBusiness(businessForUser))
+                    {
+                        _dialogService.ShowError("Failed to update business. Please try again.", "Save");
+                        return;
+                    }
+                }
+
                 var updatedUser = new User
                 {
-                    Id = _user!.Id,
+                    Id = _user.Id,
                     Username = username,
                     IsAdmin = _user.IsAdmin,
-                    Business = _view.SelectedBusiness
+                    Business = businessForUser
                 };
 
                 success = _userService.UpdateUser(updatedUser, _selectedImagePath);

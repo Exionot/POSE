@@ -32,12 +32,23 @@ namespace cc105_pose_proj.Services
             return _businessRepo.GetById(id);
         }
 
+        public bool BusinessNameExists(string businessName, int? excludeBusinessId = null)
+        {
+            if (CurrentUser == null || string.IsNullOrWhiteSpace(businessName)) return false;
+
+            return _businessRepo.GetAll().Any(b =>
+                b.Id != excludeBusinessId &&
+                string.Equals(b.Name.Trim(), businessName.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
         public bool CreateBusiness(Business business)
         {
             if (CurrentUser == null) return false;
 
             if (!IsAdmin && CurrentBusiness != null)
                 return false;
+
+            if (BusinessNameExists(business.Name)) return false;
 
             return _businessRepo.Add(business);
         }
@@ -48,6 +59,8 @@ namespace cc105_pose_proj.Services
 
             if (!IsAdmin && CurrentBusiness?.Id != business.Id)
                 return false;
+
+            if (BusinessNameExists(business.Name, business.Id)) return false;
 
             return _businessRepo.Update(business);
         }

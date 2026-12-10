@@ -38,6 +38,9 @@ namespace cc105_pose_proj.UserControls
 
             viewSalesBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.SaleView));
+            
+            manageUserBtn.Click += (_, _) =>
+                NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.AdminManageUserView));
 
             logoutBtn.Click += (_, _) =>
                 NavigationRequest?.Invoke(this, new NavigationEventArgs(NavigationTarget.Login));
@@ -123,6 +126,8 @@ namespace cc105_pose_proj.UserControls
             profilePanel.Top = profilePanel.Margin.Top;
             profilePanel.Left = (this.ClientSize.Width - profilePanel.Width) / 2;
             businessNameLabel.Top = (profilePanel.Height - businessNameLabel.Height) / 2;
+            adminButtonPanel.Top = mainButtonPanel.Bottom + mainButtonPanel.Margin.Bottom;
+            adminButtonPanel.CenterHorizontally(this);
         }
 
         public void OpenSettingsDialog()
@@ -130,7 +135,17 @@ namespace cc105_pose_proj.UserControls
             var view = ActivatorUtilities.CreateInstance<ProfileSettingView>(
                 Program.ServiceProvider, Session.CurrentUser!);
 
-            PopupForm.Open(this, view, "Settings", true);
+            PopupForm.Open(this, view, "Settings", customSize:true);
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool AdminMode
+        {
+            set
+            {
+                adminButtonPanel.Enabled = value;
+                adminButtonPanel.Visible = value;
+            }
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

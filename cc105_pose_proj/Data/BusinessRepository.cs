@@ -59,7 +59,10 @@ namespace cc105_pose_proj.Data
             using var cmd = new MySqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@name", entity.Name);
 
-            return cmd.ExecuteNonQuery() > 0;
+            int rows = cmd.ExecuteNonQuery();
+            if (rows > 0) entity.Id = (int)cmd.LastInsertedId;
+
+            return rows > 0;
         }
 
         public bool Update(Business entity)

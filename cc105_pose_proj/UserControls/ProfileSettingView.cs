@@ -15,6 +15,7 @@ namespace cc105_pose_proj.UserControls
         public event EventHandler? EditPasswordRequest;
         public event EventHandler? SaveRequest;
         public event EventHandler? ToggleShowPasswordRequest;
+        public event EventHandler? AdminToggleRequest;
         public event EventHandler? BackRequest;
 
 
@@ -39,11 +40,11 @@ namespace cc105_pose_proj.UserControls
             editPasswordBtn.Click += (_, _) => EditPasswordRequest?.Invoke(this, EventArgs.Empty);
             backBtn.Click += (_, _) => BackRequest?.Invoke(this, EventArgs.Empty);
             showPasswordCheckBox.Click += (_, _) => ToggleShowPasswordRequest?.Invoke(this, EventArgs.Empty);
+            adminCheckBox.Click += (_, _) => AdminToggleRequest?.Invoke(this, EventArgs.Empty);
         }
 
         public void Close(DialogResult dialogResult) => RequestClose?.Invoke(this, dialogResult);
-        public void SetBusinesses(List<Business> businesses) => businessComboBox.DataSource = businesses;
-
+ 
         public void OpenEditPasswordDialog(User user)
         {
             var dialog = ActivatorUtilities.CreateInstance<EditPasswordView>(
@@ -94,19 +95,6 @@ namespace cc105_pose_proj.UserControls
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public Business? SelectedBusiness
-        {
-            get => businessComboBox.SelectedItem as Business;
-            set => businessComboBox.SelectedItem = value;
-        }
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public bool BusinessSelectionEnabled
-        {
-            set => businessComboBox.Enabled = value;
-        }
-
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool PasswordControlEnabled
         {
             set 
@@ -117,10 +105,51 @@ namespace cc105_pose_proj.UserControls
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool EditPasswordButtonVisible
+        {
+            set
+            {
+                editPasswordBtn.Visible = value;
+
+                int rightEdge = value
+                    ? editPasswordBtn.Left - editPasswordBtn.Margin.Left
+                    : passwordRowPanel.ClientSize.Width - passwordRowPanel.Padding.Right;
+
+                passwordField.Width = rightEdge - passwordField.Left;
+            }
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public string BusinessName
+        {
+            get => businessField.Text;
+            set => businessField.Text = value;
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool BusinessRowVisible
+        {
+            set => businessRowPanel.Visible = value;
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsPasswordShown
         {
             get => showPasswordCheckBox.Checked;
             set => showPasswordCheckBox.Checked = value;
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool IsAdmin
+        {
+            get => adminCheckBox.Checked;
+            set => adminCheckBox.Checked = value;
+        }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool AdminControlVisible
+        {
+            set => adminCheckBox.Visible = value;
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
