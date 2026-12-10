@@ -6,6 +6,7 @@ namespace cc105_pose_proj.UserControls.Interfaces
 {
     public interface IHomeView
     {
+        bool AdminMode { set; }
         string DisplayName { set; }
         Image? ProfileImage { set; }
         void OpenSettingsDialog();

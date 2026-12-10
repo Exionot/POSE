@@ -35,7 +35,7 @@ namespace cc105_pose_proj.Presenters
             _view.ToggleShowPasswordRequest += ToggleShowPasswordRequest;
             _view.EditPasswordRequest += EditPasswordRequest;
 
-            LoadData();
+            if (!IsCreate) LoadData();
         }
 
         private void LoadData()

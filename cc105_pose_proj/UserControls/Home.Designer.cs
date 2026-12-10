@@ -29,6 +29,8 @@
         private void InitializeComponent()
         {
             kryptonPanel1 = new Krypton.Toolkit.KryptonPanel();
+            adminButtonPanel = new cc105_pose_proj.Controls.RoundedKryptonPanel();
+            manageUserBtn = new Krypton.Toolkit.KryptonButton();
             profilePanel = new cc105_pose_proj.Controls.RoundedKryptonPanel();
             settingBtn = new Krypton.Toolkit.KryptonButton();
             businessNameLabel = new Label();
@@ -42,6 +44,8 @@
             newTransactionBtn = new Krypton.Toolkit.KryptonButton();
             ((System.ComponentModel.ISupportInitialize)kryptonPanel1).BeginInit();
             kryptonPanel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)adminButtonPanel).BeginInit();
+            adminButtonPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)profilePanel).BeginInit();
             profilePanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)userProfilePictureBox).BeginInit();
@@ -51,14 +55,46 @@
             // 
             // kryptonPanel1
             // 
+            kryptonPanel1.Controls.Add(adminButtonPanel);
             kryptonPanel1.Controls.Add(profilePanel);
             kryptonPanel1.Controls.Add(mainButtonPanel);
             kryptonPanel1.Dock = DockStyle.Fill;
             kryptonPanel1.Location = new Point(0, 0);
             kryptonPanel1.Name = "kryptonPanel1";
-            kryptonPanel1.Size = new Size(998, 697);
+            kryptonPanel1.Size = new Size(998, 725);
             kryptonPanel1.StateCommon.Color1 = Color.FromArgb(192, 0, 0, 0);
             kryptonPanel1.TabIndex = 0;
+            // 
+            // adminButtonPanel
+            // 
+            adminButtonPanel.Controls.Add(manageUserBtn);
+            adminButtonPanel.CornerRadius = 20;
+            adminButtonPanel.Location = new Point(259, 625);
+            adminButtonPanel.Margin = new Padding(0, 0, 0, 30);
+            adminButtonPanel.Name = "adminButtonPanel";
+            adminButtonPanel.Padding = new Padding(30, 5, 30, 5);
+            adminButtonPanel.Size = new Size(436, 70);
+            adminButtonPanel.StateCommon.Color1 = SystemColors.Control;
+            adminButtonPanel.TabIndex = 2;
+            // 
+            // manageUserBtn
+            // 
+            manageUserBtn.Location = new Point(116, 10);
+            manageUserBtn.Margin = new Padding(5);
+            manageUserBtn.Name = "manageUserBtn";
+            manageUserBtn.OverrideDefault.Back.Color1 = Color.Goldenrod;
+            manageUserBtn.OverrideDefault.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            manageUserBtn.OverrideFocus.Back.Color1 = Color.Khaki;
+            manageUserBtn.OverrideFocus.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            manageUserBtn.Size = new Size(211, 50);
+            manageUserBtn.StateCommon.Back.Color1 = Color.FromArgb(230, 191, 93);
+            manageUserBtn.StateCommon.Back.ColorStyle = Krypton.Toolkit.PaletteColorStyle.Solid;
+            manageUserBtn.StateCommon.Border.Rounding = 10F;
+            manageUserBtn.StateCommon.Content.ShortText.Color1 = SystemColors.Control;
+            manageUserBtn.StateCommon.Content.ShortText.Font = new Font("Inter", 12F, FontStyle.Bold);
+            manageUserBtn.TabIndex = 4;
+            manageUserBtn.Values.DropDownArrowColor = Color.Empty;
+            manageUserBtn.Values.Text = "Manage Users";
             // 
             // profilePanel
             // 
@@ -138,8 +174,8 @@
             mainButtonPanel.Controls.Add(viewSalesBtn);
             mainButtonPanel.Controls.Add(newTransactionBtn);
             mainButtonPanel.CornerRadius = 20;
-            mainButtonPanel.Location = new Point(51, 245);
-            mainButtonPanel.Margin = new Padding(0);
+            mainButtonPanel.Location = new Point(32, 148);
+            mainButtonPanel.Margin = new Padding(0, 0, 0, 20);
             mainButtonPanel.Name = "mainButtonPanel";
             mainButtonPanel.Padding = new Padding(30);
             mainButtonPanel.Size = new Size(809, 452);
@@ -252,11 +288,13 @@
             Controls.Add(kryptonPanel1);
             DoubleBuffered = true;
             Name = "Home";
-            Size = new Size(998, 697);
+            Size = new Size(998, 725);
             Load += Home_Load;
             Resize += Home_Resize;
             ((System.ComponentModel.ISupportInitialize)kryptonPanel1).EndInit();
             kryptonPanel1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)adminButtonPanel).EndInit();
+            adminButtonPanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)profilePanel).EndInit();
             profilePanel.ResumeLayout(false);
             profilePanel.PerformLayout();
@@ -280,5 +318,7 @@
         private Krypton.Toolkit.KryptonButton logoutBtn;
         private Krypton.Toolkit.KryptonButton settingBtn;
         private Label businessNameLabel;
+        private Controls.RoundedKryptonPanel adminButtonPanel;
+        private Krypton.Toolkit.KryptonButton manageUserBtn;
     }
 }

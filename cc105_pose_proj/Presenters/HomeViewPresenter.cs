@@ -37,6 +37,8 @@ namespace cc105_pose_proj.Presenters
             var user = Session.CurrentUser;
             if (user == null) return;
 
+            _view.AdminMode = user.IsAdmin;
+
             _view.DisplayName = user.Business?.Name ?? user.Username;
 
             _view.ProfileImage = LoadProfileImage(user.Image);
@@ -84,6 +86,11 @@ namespace cc105_pose_proj.Presenters
                         _nav.NavigateTo<SaleView>(sv => sv.Initialize(business));
                     break;
                 }
+                
+                case NavigationTarget.AdminManageUserView:
+                    if (!Session.CurrentUser!.IsAdmin) break;
+                    _nav.NavigateTo<AdminManageUserView>();
+                    break;
 
                 case NavigationTarget.Login:
                     if (_dialogService.Confirm("Are you sure you want to logout?", "Log Out"))
