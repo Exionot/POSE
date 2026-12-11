@@ -59,14 +59,18 @@ namespace cc105_pose_proj.UserControls
                 var pb = new PictureBox();
                 pb.Size = new Size(size, size);
 
-                Image img = Image.FromFile(AppPaths.ResourceDir + item.Image);
+                var img = ImgUtil.TryLoadImage(AppPaths.ResourceDir + item.Image);
 
-                double ratio = Math.Min((double)size / img.Width, (double)size / img.Height);
+                if (img != null)
+                {
+                    double ratio = Math.Min((double)size / img.Width, (double)size / img.Height);
 
-                int height = (int)(img.Height * ratio);
-                int width = (int)(img.Width * ratio);
+                    int height = (int)(img.Height * ratio);
+                    int width = (int)(img.Width * ratio);
 
-                pb.Image = new Bitmap(img, new Size(width, height));
+                    pb.Image = new Bitmap(img, new Size(width, height));
+                    img.Dispose();
+                }
 
                 itemsFlowPanel.Controls.Add(pb);
             }

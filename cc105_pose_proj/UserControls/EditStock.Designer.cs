@@ -54,7 +54,6 @@ namespace cc105_pose_proj.UserControls
             quantityField.StateCommon.Content.Font = new Font("Inter", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             quantityField.StateCommon.Content.Padding = new Padding(5);
             quantityField.TabIndex = 5;
-            quantityField.TextChanged += stockField_TextChanged;
             // 
             // quantityLabel
             // 

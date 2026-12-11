@@ -36,6 +36,34 @@ namespace cc105_pose_proj.Util
             {
                 throw new ArgumentException("Only JPG, PNG, and WebP images are allowed.");
             }
+
+            try
+            {
+                using var probe = Image.FromFile(path);
+                _ = probe.Width;
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException or InvalidOperationException
+                or OutOfMemoryException or System.Runtime.InteropServices.ExternalException)
+            {
+                throw new ArgumentException("Selected file is not a valid image.", nameof(path), ex);
+            }
+        }
+
+        public static Image? TryLoadImage(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+
+            try
+            {
+                using var temp = Image.FromFile(path);
+                return new Bitmap(temp);
+            }
+            catch (Exception ex) when (ex is IOException or ArgumentException
+                or InvalidOperationException or UnauthorizedAccessException
+                or OutOfMemoryException or System.Runtime.InteropServices.ExternalException)
+            {
+                return null;
+            }
         }
 
         public static string SaveImg(string path)

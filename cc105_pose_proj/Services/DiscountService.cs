@@ -49,10 +49,14 @@ namespace cc105_pose_proj.Services
             if (CurrentUser == null) return false;
             if (!IsAdmin && CurrentBusiness == null) return false;
 
-            if (CurrentBusiness != null)
-                discount.CreatedBy = CurrentBusiness;
-            if (discount.CreatedBy == null)
-                return false;
+            if (!IsAdmin)
+            {
+                if (CurrentBusiness == null)
+                    return false;
+                if (discount.CreatedBy?.Id != CurrentBusiness.Id)
+                    return false;
+            }
+            else if (discount.CreatedBy == null) return false;
 
             return _discountRepo.Add(discount);
         }

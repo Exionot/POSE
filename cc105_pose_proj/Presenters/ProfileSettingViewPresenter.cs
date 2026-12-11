@@ -61,10 +61,7 @@ namespace cc105_pose_proj.Presenters
             if (_user is null || string.IsNullOrWhiteSpace(_user.Image)) return null;
 
             string path = Path.Combine(AppPaths.ResourceDir, _user.Image);
-            if (!File.Exists(path)) return null;
-
-            using var temp = Image.FromFile(path);
-            return new Bitmap(temp);
+            return ImgUtil.TryLoadImage(path);
         }
 
         private bool HasUnsavedChanges() =>
@@ -79,10 +76,15 @@ namespace cc105_pose_proj.Presenters
             string? imgPath = ImgUtil.SelectImage();
             if (imgPath == null) return;
 
-            _selectedImagePath = imgPath;
+            var preview = ImgUtil.TryLoadImage(imgPath);
+            if (preview == null)
+            {
+                _dialogService.ShowError("Selected file is not a valid image.", "Invalid Image");
+                return;
+            }
 
-            using var temp = Image.FromFile(imgPath);
-            _view.SelectedImage = new Bitmap(temp);
+            _selectedImagePath = imgPath;
+            _view.SelectedImage = preview;
         }
 
         private void ToggleShowPasswordRequest(object? sender, EventArgs e)

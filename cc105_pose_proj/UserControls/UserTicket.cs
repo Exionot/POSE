@@ -38,10 +38,7 @@ namespace cc105_pose_proj.UserControls
             if (_user is null || string.IsNullOrWhiteSpace(_user.Image)) return null;
 
             string path = Path.Combine(AppPaths.ResourceDir, _user.Image);
-            if (!File.Exists(path)) return null;
-
-            using var temp = Image.FromFile(path);
-            return new Bitmap(temp);
+            return ImgUtil.TryLoadImage(path);
         }
 
         private void AlignItems()

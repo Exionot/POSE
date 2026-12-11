@@ -6,8 +6,6 @@ using cc105_pose_proj.Services.Interfaces;
 using cc105_pose_proj.UserControls;
 using cc105_pose_proj.UserControls.Interfaces;
 using cc105_pose_proj.Util;
-using System.Globalization;
-using System.Numerics;
 using static cc105_pose_proj.Services.PricingService;
 
 namespace cc105_pose_proj.Presenters
@@ -76,8 +74,15 @@ namespace cc105_pose_proj.Presenters
 
         private void CheckoutRequest(object? sender, EventArgs e)
         {
-            decimal.TryParse(_view.GrandTotal, NumberStyles.Currency, CultureInfo.CurrentCulture.NumberFormat, out var total);
-            _view.OpenPaymentDialog(total);
+            if (_cart.Count == 0)
+            {
+                _dialogService.ShowWarning("Add at least one product before checkout.", "Empty Cart");
+                return;
+            }
+
+            var summary = _transactionState.CurrentSale
+                ?? _pricingService.CalculateSale(_cart, _activeDiscounts);
+            _view.OpenPaymentDialog(summary.GrandTotal);
         }
 
         private void ProcessSaleRequest(object? sender, PaymentEventArgs e)
@@ -103,9 +108,10 @@ namespace cc105_pose_proj.Presenters
 
                 if (success)
                 {
-                    _transactionState.UpdateChange(e.Change);
+                    decimal change = e.AmountPaid - summary.GrandTotal;
+                    _transactionState.UpdateChange(change);
 
-                    _dialogService.ShowInfo($"Sale completed successfully!\nChange: {e.Change:C2}", "Transaction Complete");
+                    _dialogService.ShowInfo($"Sale completed successfully!\nChange: {change:C2}", "Transaction Complete");
     
                     _cart.Clear();
                     _transactionState.EndTransaction();
@@ -140,15 +146,23 @@ namespace cc105_pose_proj.Presenters
                 return;
             }
 
+            var candidate = _cart.Select(c => c.Product.Id == p.Id
+                ? c with { Quantity = newPaidQty } : c).ToList();
             if (existing == null)
+                candidate.Insert(0, new CartItem(p, 1));
+
+            try
             {
-                _cart.Insert(0, new CartItem(p, 1));
+                _ = _pricingService.CalculateSale(candidate, _activeDiscounts);
             }
-            else
+            catch (Exception ex)
             {
-                _cart.Remove(existing);
-                _cart.Insert(0, existing with { Quantity = newPaidQty });
+                _dialogService.ShowError($"Could not add '{p.Name}': {ex.Message}", "Add Failed");
+                return;
             }
+
+            _cart.Clear();
+            _cart.AddRange(candidate);
 
             UpdateSaleSummary();
             _view.FocusFirstRow();

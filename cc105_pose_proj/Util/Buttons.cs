@@ -20,15 +20,19 @@ namespace cc105_pose_proj.Util
 
             ToolTip.SetToolTip(btn, p.Name);
 
-            Image img = Image.FromFile(AppPaths.ResourceDir + p.Image);
+            var img = ImgUtil.TryLoadImage(AppPaths.ResourceDir + p.Image);
 
-            double ratio = Math.Min((double)btnSize / img.Width, (double)btnSize / img.Height);
+            if (img != null)
+            {
+                double ratio = Math.Min((double)btnSize / img.Width, (double)btnSize / img.Height);
 
-            int height = (int)(img.Height * ratio);
-            int width = (int)(img.Width * ratio);
+                int height = (int)(img.Height * ratio);
+                int width = (int)(img.Width * ratio);
 
-            btn.Image?.Dispose();
-            btn.Image = new Bitmap(img, new Size(width, height));
+                btn.Image?.Dispose();
+                btn.Image = new Bitmap(img, new Size(width, height));
+                img.Dispose();
+            }
 
             btn.ImageAlign = ContentAlignment.BottomCenter;
             btn.TextImageRelation = TextImageRelation.ImageAboveText;

@@ -160,6 +160,7 @@ namespace cc105_pose_proj.UserControls
         private void RefreshItems()
         {
             productFlowPanel.Controls.Clear();
+            SelectedProducts.Clear();
 
             var allProducts = _productService.GetProducts()
                 .Where(pr => pr.Business?.Id == SelectedBusiness?.Id)
@@ -178,10 +179,10 @@ namespace cc105_pose_proj.UserControls
                 {
                     if (!btn.ToggleButton())
                     {
-                        SelectedProducts.Remove(p);
+                        SelectedProducts.RemoveAll(x => x.Id == p.Id);
                         return;
                     }
-                    SelectedProducts.Add(p);
+                    if (!SelectedProducts.Any(x => x.Id == p.Id)) SelectedProducts.Add(p);
                 };
 
                 productFlowPanel.Controls.Add(btn);
@@ -248,12 +249,19 @@ namespace cc105_pose_proj.UserControls
             int getAmount = 0;
 
             string valueText = valueField.Text.Trim();
-            bool isValueInvalid = type == DiscountType.BUY_X_GET_Y ?
-                !int.TryParse(valueText, out buyAmount) || buyAmount < 0
-                : !decimal.TryParse(valueText, out value) || value < 0;
+            bool isValueInvalid = type switch
+            {
+                DiscountType.BUY_X_GET_Y =>
+                    !int.TryParse(valueText, out buyAmount) || buyAmount < 1,
+                DiscountType.PERCENTAGE =>
+                    !decimal.TryParse(valueText, out value) || value <= 0 || value > 100,
+                _ =>
+                    !decimal.TryParse(valueText, out value) || value < 0
+            };
             if (isValueInvalid) return false;
 
-            if (!int.TryParse(getField.Text, out getAmount) || getAmount < 0) return false;
+            if (type == DiscountType.BUY_X_GET_Y &&
+                (!int.TryParse(getField.Text.Trim(), out getAmount) || getAmount < 1)) return false;
 
             discount = new Discount
             {

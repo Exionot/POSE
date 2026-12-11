@@ -63,7 +63,9 @@ namespace cc105_pose_proj.Data
             cmd.Parameters.AddWithValue("@business_id", entity.Business.Id);
             cmd.Parameters.AddWithValue("@image", entity.Image);
 
-            return cmd.ExecuteNonQuery() > 0;
+            int rows = cmd.ExecuteNonQuery();
+            if (rows > 0) entity.Id = (int)cmd.LastInsertedId;
+            return rows > 0;
         }
 
         public bool Update(Product entity)

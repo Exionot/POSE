@@ -110,6 +110,9 @@ namespace cc105_pose_proj.Services
             if (summary.LineItems.Count == 0)
                 throw new InvalidOperationException("Cannot complete a sale with an empty cart.");
 
+            if (summary.GrandTotal < 0)
+                throw new InvalidOperationException("Grand total cannot be negative.");
+
             if (amountPaid < summary.GrandTotal)
                 throw new InvalidOperationException($"Amount paid ({amountPaid:C2}) cannot be less than grand total ({summary.GrandTotal:C2}).");
 

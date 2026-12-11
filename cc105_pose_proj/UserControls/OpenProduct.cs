@@ -43,11 +43,12 @@ namespace cc105_pose_proj.UserControls
             businessComboBox.Enabled = user.IsAdmin;
 
             if (CurrentProduct == null)
+            {
+                stockField.Text = "0";
                 return;
+            }
 
-            Image img = Image.FromFile(AppPaths.ResourceDir + CurrentProduct.Image);
-            productPictureBox.Image = (Image)img.Clone();
-            img?.Dispose();
+            productPictureBox.Image = ImgUtil.TryLoadImage(AppPaths.ResourceDir + CurrentProduct.Image);
 
             nameField.Text = CurrentProduct.Name;
             priceField.Text = CurrentProduct.Price.ToString();
@@ -130,7 +131,11 @@ namespace cc105_pose_proj.UserControls
                 if (!_movementService.RecordMovement(
                     CurrentProduct.Id, editStock.SelectedType,
                     editStock.AdjustedQuantity, out int movementId))
+                {
+                    MessageBox.Show("Could not record this stock movement (insufficient stock?).", "Edit Stock",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
+                }
 
                 updatedProduct.Quantity = _movementService.CalculateNewStock(
                     updatedProduct.Quantity, editStock.AdjustedQuantity, editStock.SelectedType);
@@ -138,6 +143,8 @@ namespace cc105_pose_proj.UserControls
                 if (!_productService.UpdateProduct(updatedProduct))
                 {
                     _movementService.DeleteMovement(movementId);
+                    MessageBox.Show("Stock movement was rolled back — saving the new stock failed.", "Edit Stock",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -204,6 +211,8 @@ namespace cc105_pose_proj.UserControls
 
             if (businessComboBox.SelectedItem is not Business business) return false;
 
+            if (!int.TryParse(stockField.Text.Trim(), out int stock) || stock < 0) return false;
+
             NewImagePath ??= AppPaths.ResourceDir + "Default.png";
 
             product = new Product
@@ -211,7 +220,7 @@ namespace cc105_pose_proj.UserControls
                 Id = CurrentProduct?.Id ?? 0,
                 Name = name,
                 Price = price,
-                Quantity = int.Parse(stockField.Text),
+                Quantity = stock,
                 Business = business
             };
             return true;
@@ -219,25 +228,19 @@ namespace cc105_pose_proj.UserControls
 
         private void selectImgBtn_Click(object sender, EventArgs e)
         {
-            string? imgPath = SelectImage();
+            string? imgPath = ImgUtil.SelectImage();
             if (imgPath == null) return;
 
-            NewImagePath = imgPath;
-            productPictureBox.Image = Image.FromFile(NewImagePath);
-        }
-
-        private string? SelectImage()
-        {
-            using var fileDialog = new OpenFileDialog();
-            fileDialog.Title = "Select an Image";
-            fileDialog.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif";
-
-            if (fileDialog.ShowDialog() == DialogResult.OK)
+            var img = ImgUtil.TryLoadImage(imgPath);
+            if (img == null)
             {
-                return fileDialog.FileName;
+                MessageBox.Show("Selected file is not a valid image.", "Invalid Image",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
-            return null;
+            NewImagePath = imgPath;
+            productPictureBox.Image = img;
         }
 
         private void saveBtn_Click(object sender, EventArgs e)

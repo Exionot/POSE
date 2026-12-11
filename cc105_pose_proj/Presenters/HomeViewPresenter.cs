@@ -49,10 +49,7 @@ namespace cc105_pose_proj.Presenters
             if (string.IsNullOrWhiteSpace(imageName)) return null;
 
             string fullPath = Path.Combine(AppPaths.ResourceDir, imageName);
-            if (!File.Exists(fullPath)) return null;
-
-            using var temp = Image.FromFile(fullPath);
-            return new Bitmap(temp);
+            return ImgUtil.TryLoadImage(fullPath);
         }
 
         private void NavigationRequest(object? sender, NavigationEventArgs e)

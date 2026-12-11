@@ -52,13 +52,10 @@ namespace cc105_pose_proj.UserControls
             }
 
             string imgPath = Path.Combine(AppPaths.ResourceDir, p.Image);
-            if (File.Exists(imgPath))
-            {
-                using var temp = Image.FromFile(imgPath);
-                var oldImg = productPictureBox.Image;
-                productPictureBox.Image = new Bitmap(temp);
-                oldImg?.Dispose();
-            }
+            var newImg = ImgUtil.TryLoadImage(imgPath);
+            var oldImg = productPictureBox.Image;
+            productPictureBox.Image = newImg;
+            oldImg?.Dispose();
 
             nameLabel.Text = p.Name;
             priceLabel.Text = p.Price.ToString("C2");

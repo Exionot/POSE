@@ -121,6 +121,7 @@ namespace cc105_pose_proj.Data
                         buy_quantity = @buy_quantity,
                         get_quantity = @get_quantity,
                         is_active = @is_active,
+                        created_by = @created_by,
                         updated_at = now()
                     where id = @id
                 ";
@@ -131,6 +132,7 @@ namespace cc105_pose_proj.Data
                 cmd.Parameters.AddWithValue("@buy_quantity", entity.BuyAmount);
                 cmd.Parameters.AddWithValue("@get_quantity", entity.GetAmount);
                 cmd.Parameters.AddWithValue("@is_active", entity.Active);
+                cmd.Parameters.AddWithValue("@created_by", entity.CreatedBy.Id);
                 cmd.Parameters.AddWithValue("@id", entity.Id);
 
                 int rows = cmd.ExecuteNonQuery();

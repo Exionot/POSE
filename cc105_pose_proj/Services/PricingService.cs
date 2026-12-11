@@ -61,23 +61,20 @@ namespace cc105_pose_proj.Services
                 Discount? applied = FindBestDiscount(cartItem.Product, discounts);
                 decimal discountAmount = 0;
 
-                if (applied != null && applied.Type == DiscountType.BUY_X_GET_Y)
+                if (applied != null && applied.Type == DiscountType.BUY_X_GET_Y
+                    && applied.BuyAmount > 0 && applied.GetAmount > 0)
                 {
-                    int amountGet = applied.GetAmount;
-                    int totalGet = applied.BuyAmount + applied.GetAmount;
-                    int freeItems = totalGet > 0 ? (quantity / totalGet * applied.GetAmount) : 0;
-                    int discountStack = quantity / applied.BuyAmount;
+                    // Preserve existing semantics: free items per Buy threshold reached by paid qty
+                    int freeItems = quantity / applied.BuyAmount * applied.GetAmount;
 
-                    if (quantity % applied.BuyAmount == 0 || discountStack > 0)
+                    if (freeItems > 0)
                     {
-                        amountGet = applied.GetAmount * discountStack;
-
                         lineItems.Add(new LineItem(
                             Product: cartItem.Product,
-                            Quantity: amountGet,
+                            Quantity: freeItems,
                             Price: price,
                             AppliedDiscount: applied,
-                            DiscountAmount: amountGet * price,
+                            DiscountAmount: freeItems * price,
                             LineTotal: 0m,
                             DisplayName: $"{cartItem.Product.Name} (Free)"
                         ));
@@ -100,10 +97,12 @@ namespace cc105_pose_proj.Services
                     switch (applied.Type)
                     {
                         case DiscountType.PERCENTAGE:
-                            discountAmount = price * (applied.Value / 100m) * quantity;
+                            // Clamp legacy rows already in the DB; round money to centavos
+                            decimal pct = Math.Clamp(applied.Value, 0m, 100m);
+                            discountAmount = Math.Round(price * (pct / 100m) * quantity, 2, MidpointRounding.AwayFromZero);
                             break;
                         case DiscountType.FIXED:
-                            discountAmount = Math.Min(applied.Value, price) * quantity;
+                            discountAmount = Math.Round(Math.Min(applied.Value, price) * quantity, 2, MidpointRounding.AwayFromZero);
                             break;
                     }
                 }
@@ -121,7 +120,7 @@ namespace cc105_pose_proj.Services
             }
             decimal subTotal = lineItems.Sum(l => l.Price * l.Quantity);
             decimal totalSaved = lineItems.Sum(l => l.DiscountAmount);
-            decimal grandTotal = subTotal - totalSaved;
+            decimal grandTotal = Math.Round(subTotal - totalSaved, 2, MidpointRounding.AwayFromZero);
 
             return new SaleSummary(
                 LineItems: lineItems,

@@ -26,23 +26,56 @@ namespace cc105_pose_proj.UserControls
 
         private void confirmBtn_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(quantityField.Text, out int quantity) || quantity <= 0)
-                return;
-
             if (movementReasonComboBox.SelectedItem is not MovementReasonItem selected)
+            {
+                ShowError("Select a reason first.");
                 return;
+            }
 
-            SelectedType = selected.Type;
-            AdjustedQuantity = IsAdjust ? Math.Abs(quantity - _currentStock) : quantity;
+            if (!int.TryParse(quantityField.Text.Trim(), out int quantity) || quantity < 0)
+            {
+                ShowError("Enter a valid number (0 or greater).");
+                return;
+            }
+
+            if (IsAdjust)
+            {
+                if (selected.Type == MovementType.ADJUST_IN && quantity < _currentStock)
+                {
+                    ShowError($"Adjustment (+) total must be at least current stock ({_currentStock}).");
+                    return;
+                }
+                if (selected.Type == MovementType.ADJUST_OUT && quantity > _currentStock)
+                {
+                    ShowError($"Adjustment (−) total must be at most current stock ({_currentStock}).");
+                    return;
+                }
+                if (quantity == _currentStock)
+                {
+                    ShowError("Total stock is already at that value — nothing to adjust.");
+                    return;
+                }
+
+                SelectedType = selected.Type;
+                AdjustedQuantity = Math.Abs(quantity - _currentStock);
+            }
+            else
+            {
+                if (quantity == 0)
+                {
+                    ShowError("Quantity must be greater than 0.");
+                    return;
+                }
+
+                SelectedType = selected.Type;
+                AdjustedQuantity = quantity;
+            }
 
             RequestClose?.Invoke(this, DialogResult.OK);
         }
 
-        private void stockField_TextChanged(object sender, EventArgs e)
-        {
-            if (!int.TryParse(quantityField.Text, out int quantity) || quantity <= 0)
-                return;
-        }
+        private static void ShowError(string message) =>
+            MessageBox.Show(message, "Edit Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         private void movementReasonComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
